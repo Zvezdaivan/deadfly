@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<title>死烏蠅！</title>
+<meta name="claude:search" content="A 3D browser game in Cantonese where you fly a housefly around a Hong Kong public-housing flat, land on food, and bait mum, dad or grandma into smashing their own belongings with a fly swatter, flying slippers or an electric racket across four rooms. Score is the HK$ value of the damage, shown on a receipt. Keyboard and mouse on a computer, or an on-screen joystick and buttons on phones and tablets. Physics destruction, third-person flight, low-poly cartoon look.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="vendor/three.core.js"><link rel="modulepreload" href="vendor/three.module.js"><link rel="modulepreload" href="vendor/cannon-es.js"><link rel="modulepreload" href="js/main.js"><link rel="modulepreload" href="js/models.js"><link rel="modulepreload" href="js/people.js"><link rel="modulepreload" href="js/room.js">
+</head>
+<body>
+<canvas id="view" aria-label="遊戲畫面"></canvas>
+<div id="hud" hidden>
+  <div id="bill"><span>破壞總值</span><b id="score">HK$0</b><em id="combo"></em></div>
+  <div id="clock">3:00</div>
+  <div id="lives" aria-label="剩餘生命"></div>
+  <div id="bars">
+    <label>飽肚 <i><u id="hunger"></u></i></label>
+    <label>衝刺 <i><u id="dash"></u></i></label>
+  </div>
+  <div id="who"></div>
+  <div id="tip"></div><div id="toast" role="status"></div><div id="speech"></div><div id="feed"></div><div id="dbg"></div>
+</div>
+<div id="touch" hidden>
+  <div id="base"><i id="knob"></i></div>
+  <button id="bup" aria-label="上升">升</button><button id="bdown" aria-label="下降">降</button>
+  <button id="bland">降落</button><button id="bdash">衝刺</button>
+  <button id="bpause" aria-label="暫停"><svg viewBox="0 0 20 20" width="20" height="20"><path d="M5 3h3.500v14H5zM11.500 3H15v14h-3.500z" fill="currentColor"/></svg></button>
+</div>
+<main id="menu">
+  <div class="mA">
+  <h1>死烏蠅！</h1>
+  <p id="lead">你係一隻烏蠅。屋企人各有各忙，飛埋去撩佢哋出手，等佢哋自己打爛成間屋。</p>
+  <button id="start" disabled>載入緊……</button>
+  <p id="best"></p>
+  </div>
+  <div class="mB">
+  <div class="keys tkeys">
+    <span><b>左邊畫面</b>拇指拖住飛行</span><span><b>右邊畫面</b>拖住轉向</span><span><b>升／降</b>撳住上落</span><span><b>衝刺</b>閃避攻擊</span><span><b>降落／食</b>停低，停喺食物上自動食</span><span id="turnhint">打橫部機玩，視野闊啲</span>
+  </div>
+  <div class="keys dkeys">
+    <span><kbd>滑鼠</kbd>轉向</span><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>飛行</span>
+    <span><kbd>Space</kbd>上升</span><span><kbd>Shift</kbd>或<kbd>C</kbd>下降</span>
+    <span><kbd>左鍵</kbd>衝刺閃避</span><span><kbd>E</kbd>降落／起飛</span><span><kbd>Esc</kbd>暫停</span>
+  </div>
+  <fieldset class="diff"><legend>難易度</legend>
+    <label><input type="radio" name="diff" value="easy"><span>低</span></label><label><input type="radio" name="diff" value="mid"><span>中</span></label><label><input type="radio" name="diff" value="hard"><span>高</span></label>
+    <p id="difftip"></p>
+  </fieldset>
+  <div class="opts">
+    <label>轉向靈敏度<input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1"></label>
+    <label>音量<input id="vol" type="range" min="0" max="1" step="0.05" value="0.6"></label>
+    <label><input id="inv" type="checkbox">反轉上下</label>
+  </div>
+  </div>
+</main>
+<section id="end" hidden>
+  <div id="receipt"></div>
+</section>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

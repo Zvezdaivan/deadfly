@@ -2,9 +2,12 @@
 
 你係一隻烏蠅，喺香港公屋單位入面引屋企人出手，等佢哋自己打爛成間屋。打爛嘅嘢愈貴，分數愈高。
 
-**玩：** https://zvezdaivan.github.io/deadfly/
+**玩：**
 
-要用電腦，加鍵盤同滑鼠。唔使安裝，唔使登入。
+- 手機、平板、電腦都得（v0.3）：https://zvezdaivan.github.io/deadfly/mobile/
+- 只限電腦（v0.2.1）：https://zvezdaivan.github.io/deadfly/
+
+唔使安裝，唔使登入。手機用畫面上嘅搖桿同掣，建議打橫玩。電腦按鍵如下：
 
 | 按鍵 | 動作 |
 |---|---|
