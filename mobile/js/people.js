@@ -18,7 +18,7 @@ export const NAMES = { mum: '阿媽', dad: '阿爸', gran: '阿嫲' };
 // 每人有兩樣嘢做，每局抽一樣；做做下會轉場。exit = 起身之後企嘅位
 const SPOTS = {
   mum: [{ x: -1.3, z: 4.9, yaw: Math.PI / 2, hip: 5.5, exit: [-6, 4.9], act: 'lap', label: '睇緊電視', where: '客廳', look: .02 }, { x: -29.5, z: -12.1, yaw: 0, exit: [-29.5, -11.4], act: 'brush', label: '刷緊牙', where: '廁所', look: 0 }],
-  dad: [{ x: -8.7, z: 36, yaw: -Math.PI / 2, hip: 5.1, exit: [-8.6, 31.5], act: 'pad', label: '打緊機', where: '睡房', look: -.08 }, { x: -28.5, z: -5, yaw: 0, hip: 5, exit: [-28.5, -9.4], act: 'paper', label: '坐緊廁所睇報紙', where: '廁所', look: -.3 }],
+  dad: [{ x: -8.7, z: 36, yaw: -Math.PI / 2, hip: 5.1, exit: [-8.6, 31.5], act: 'pad', label: '打緊機', where: '睡房', look: -.08 }, { x: -28.5, z: -5, yaw: 0, hip: 5, exit: [-28.5, -9.4], act: 'paper', label: '睇緊報紙', where: '廁所', look: -.3 }],
   gran: [{ x: 11.8, z: 30.5, yaw: Math.PI, exit: [11.8, 29.8], act: 'stir', label: '煮緊飯', where: '廚房', look: -.45 }, { x: 13, z: 11.8, yaw: Math.PI, exit: [13, 11], act: 'pray', label: '拜緊神', where: '客廳', look: -.2 }]
 };
 

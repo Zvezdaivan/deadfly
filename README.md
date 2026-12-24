@@ -4,8 +4,8 @@
 
 **玩：**
 
-- 手機、平板、電腦都得（v0.3）：https://zvezdaivan.github.io/deadfly/mobile/
-- 只限電腦（v0.2.1）：https://zvezdaivan.github.io/deadfly/
+- 手機、平板、電腦都得（v0.3.1）：https://zvezdaivan.github.io/deadfly/mobile/
+- 只限電腦（v0.2.1，手機開會自動轉去上面嗰版）：https://zvezdaivan.github.io/deadfly/
 
 唔使安裝，唔使登入。手機用畫面上嘅搖桿同掣，建議打橫玩。電腦按鍵如下：
 

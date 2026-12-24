@@ -5,6 +5,9 @@
 <title>死烏蠅！</title>
 <meta name="claude:search" content="A 3D browser game in Cantonese where you fly a housefly around a Hong Kong public-housing flat, land on food, and bait mum, dad or grandma into smashing their own belongings with a fly swatter, flying slippers or an electric racket across four rooms. Score is the HK$ value of the damage, shown on a receipt. Keyboard and mouse on a computer, or an on-screen joystick and buttons on phones and tablets. Physics destruction, third-person flight, low-poly cartoon look.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b3241b">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="死烏蠅"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="style.css">
 <link rel="modulepreload" href="vendor/three.core.js"><link rel="modulepreload" href="vendor/three.module.js"><link rel="modulepreload" href="vendor/cannon-es.js"><link rel="modulepreload" href="js/main.js"><link rel="modulepreload" href="js/models.js"><link rel="modulepreload" href="js/people.js"><link rel="modulepreload" href="js/room.js">
 </head>
@@ -23,8 +26,11 @@
 </div>
 <div id="touch" hidden>
   <div id="base"><i id="knob"></i></div>
+  <p id="hintl">拇指拖住呢邊<br>飛行</p><p id="hintr">拖住呢邊<br>轉向</p>
+  <button id="brot">打橫部機，視野闊啲　✕</button>
   <button id="bup" aria-label="上升">升</button><button id="bdown" aria-label="下降">降</button>
   <button id="bland">降落</button><button id="bdash">衝刺</button>
+  <button id="bmute" aria-label="靜音" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="snd" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
   <button id="bpause" aria-label="暫停"><svg viewBox="0 0 20 20" width="20" height="20"><path d="M5 3h3.500v14H5zM11.500 3H15v14h-3.500z" fill="currentColor"/></svg></button>
 </div>
 <main id="menu">
@@ -50,7 +56,7 @@
   <div class="opts">
     <label>轉向靈敏度<input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1"></label>
     <label>音量<input id="vol" type="range" min="0" max="1" step="0.05" value="0.6"></label>
-    <label><input id="inv" type="checkbox">反轉上下</label>
+    <div class="ticks"><label><input id="inv" type="checkbox">反轉上下</label><label><input id="mute" type="checkbox">靜音<kbd class="kb">M</kbd></label></div>
   </div>
   </div>
 </main>

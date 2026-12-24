@@ -2,6 +2,14 @@
 <html lang="zh-HK">
 <head>
 <meta charset="utf-8">
+<script>
+// 手機、平板自動轉去觸控版；電腦照玩呢版。網址加 ?desktop 就唔轉
+(function () {
+  if (/[?&]desktop\b/.test(location.search)) return;
+  var m = function (q) { return window.matchMedia && matchMedia(q).matches; };
+  if (/iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (m('(pointer: coarse)') && !m('(any-pointer: fine)'))) location.replace('mobile/' + location.search + location.hash);
+})();
+</script>
 <title>死烏蠅！</title>
 <meta name="claude:search" content="A 3D browser game in Cantonese where you fly a housefly around a Hong Kong public-housing flat, land on food, and bait mum, dad or grandma into smashing their own belongings with a fly swatter, flying slippers or an electric racket across four rooms. Score is the HK$ value of the damage, shown on a receipt. Keyboard and mouse only. Physics destruction, third-person flight, low-poly cartoon look.">
 <meta name="viewport" content="width=device-width,initial-scale=1">

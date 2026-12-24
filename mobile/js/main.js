@@ -93,9 +93,15 @@ function finish() {
   const k = bestKey(G.diff), old = store.get(k, 0), best = Math.max(old, G.score); store.set(k, best);
   const rows = [...G.bill.values()].sort((a, b) => b.sum - a.sum).map((l) => `<tr><td>${l.name}</td><td>×${l.n}</td><td>${money(l.sum)}</td></tr>`);
   if (G.bonus) rows.push(`<tr><td>連環破壞獎金</td><td></td><td>${money(G.bonus)}</td></tr>`);
-  $('receipt').innerHTML = `<h2>執屋帳單</h2><p>${G.lives > 0 ? '時間到，烏蠅全身而退' : '烏蠅陣亡，人類慘勝'}<br>難度：${CFG.diff[G.diff].name}　喺屋企：${here.map((p) => p.name).join('、')}</p><div class="rows"><table>${rows.join('') || '<tr><td>乜都冇爛，間屋企理過開局</td></tr>'}</table></div><div id="total"><span>破壞總值</span><b>${money(G.score)}</b></div><p>${G.score > old && G.score ? '新紀錄！' : '最高紀錄 ' + money(best)}</p><button id="again">再玩一局${isTouch() ? '' : '（R）'}</button><button id="home">返主頁轉難度</button>`; $('home').onclick = () => { state = 'menu'; $('end').hidden = true; $('menu').hidden = false; $('start').textContent = '開始搗亂'; $('lead').textContent = lead0; drawDiff(); };
-  $('again').onclick = play; $('end').hidden = false; menuBest();
+  $('receipt').innerHTML = `<h2>執屋帳單</h2><p>${G.lives > 0 ? '時間到，烏蠅全身而退' : '烏蠅陣亡，人類慘勝'}<br>難度：${CFG.diff[G.diff].name}　喺屋企：${here.map((p) => p.name).join('、')}</p><div class="rows"><table>${rows.join('') || '<tr><td>乜都冇爛，間屋企理過開局</td></tr>'}</table><div id="more" hidden></div></div><div id="total"><span>破壞總值</span><b>${money(G.score)}</b></div><p>${G.score > old && G.score ? '新紀錄！' : '最高紀錄 ' + money(best)}</p><button id="again">再玩一局${isTouch() ? '' : '（R）'}</button><button id="home">返主頁轉難度</button>`; $('home').onclick = () => { state = 'menu'; $('end').hidden = true; $('menu').hidden = false; $('start').textContent = '開始搗亂'; $('lead').textContent = lead0; drawDiff(); };
+  $('again').onclick = play; $('end').hidden = false; menuBest(); $('receipt').scrollTop = 0; $('receipt').querySelector('.rows').onscroll = moreRows; moreRows();
 }
+// 明細未睇晒就喺底部寫明仲有幾多項，撳一下會捲落去
+function moreRows() {
+  const box = $('receipt').querySelector('.rows'), m = $('more'); if (!box || state !== 'end') return; const bottom = box.getBoundingClientRect().bottom - (m.hidden ? 0 : m.offsetHeight), over = box.scrollHeight - box.clientHeight - box.scrollTop > 6;
+  const n = [...box.querySelectorAll('tr')].filter((r) => r.getBoundingClientRect().bottom > bottom + 4).length; m.hidden = !over; if (over) { m.textContent = `↓ 仲有 ${Math.max(1, n)} 項`; m.onclick = () => box.scrollBy({ top: box.clientHeight * .7, behavior: 'smooth' }); }
+}
+addEventListener('resize', () => requestAnimationFrame(moreRows));
 const lead0 = $('lead').textContent;
 function menuBest() { const b = store.get(bestKey(opt.diff), 0); $('best').textContent = b ? `「${CFG.diff[opt.diff].name}」最高紀錄：${money(b)}` : ''; }
 function drawDiff() { const lockd = state === 'pause'; for (const r of document.querySelectorAll('[name=diff]')) { r.checked = r.value === (lockd ? G.diff : opt.diff); r.disabled = lockd; } $('difftip').textContent = lockd ? '玩緊唔轉得難度，完咗呢局先。' : CFG.diff[opt.diff].tip; menuBest(); }
@@ -105,7 +111,7 @@ for (const r of document.querySelectorAll('[name=diff]')) r.onchange = () => { o
 async function lock() {
   if (isTouch()) { if (screen.orientation?.lock && !document.fullscreenElement) try { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } catch { /* iPhone 冇全螢幕，照玩 */ } return; }
   if (document.pointerLockElement) return; try { await $('view').requestPointerLock(); } catch { fallback = true; } }
-function play() { initAudio(); setVolume(opt.vol); const fresh = state !== 'pause'; if (fresh) reset(); state = 'play'; if (fresh) toast(here.map((p) => `${p.name}喺${p.spot.where}${p.spot.label}`).join('\n'), 3200); keys.clear(); $('menu').hidden = $('end').hidden = true; $('hud').hidden = $('touch').hidden = false; $('start').blur(); lock(); }
+function play() { initAudio(); setVolume(opt.mute ? 0 : opt.vol); const fresh = state !== 'pause'; if (fresh) reset(); state = 'play'; if (fresh) toast(here.map((p) => `${p.name}喺${p.spot.where}${p.spot.label}`).join('\n'), 3200); if (fresh) hints(); keys.clear(); $('menu').hidden = $('end').hidden = true; $('hud').hidden = $('touch').hidden = false; $('start').blur(); lock(); }
 function pause() { if (state !== 'play') return; state = 'pause'; letGo(); buzz(0, 0); $('menu').hidden = false; $('hud').hidden = $('touch').hidden = true; $('lead').textContent = '暫停咗。屋企人唞緊氣。'; $('start').textContent = '繼續'; drawDiff(); }
 $('start').onclick = play;
 document.addEventListener('pointerlockchange', () => { const was = locked; locked = !!document.pointerLockElement; if (locked) fallback = false; else if (was) pause(); });
@@ -113,20 +119,23 @@ document.addEventListener('pointerlockerror', () => { fallback = true; });
 addEventListener('blur', () => { keys.clear(); if (!debug && !isTouch()) pause(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 const turn = (dx, dy, s) => { yaw -= dx * s; pitch = clamp(pitch - dy * s * (opt.inv ? -1 : 1), -1.45, 1.45); };
-const letGo = setupTouch({ playing: () => state === 'play', look: (x, y) => turn(x, y, .0062 * opt.sens), dash, land: toggleLand, pause });
+const letGo = setupTouch({ playing: () => state === 'play', look: (x, y) => turn(x, y, .0062 * opt.sens), dash, land: toggleLand, pause, mute: () => setMute(!opt.mute), used: (k) => { if (k === 'rot') { opt.norot = true; store.set('opt', opt); $('brot').hidden = true; } else $('hint' + k).classList.remove('on'); } });
+function setMute(m) { opt.mute = m; store.set('opt', opt); setVolume(m ? 0 : opt.vol); $('mute').checked = m; $('bmute').setAttribute('aria-pressed', m); }
+let hintT; function hints() { if (!isTouch()) return; $('brot').hidden = !!opt.norot; for (const k of ['l', 'r']) $('hint' + k).classList.add('on'); clearTimeout(hintT); hintT = setTimeout(() => { for (const k of ['l', 'r']) $('hint' + k).classList.remove('on'); }, 6000); }
 addEventListener('mousemove', (e) => {
   if (state !== 'play' || isTouch()) return; if (!locked) { const u = e.clientX / innerWidth; edge = u < .12 ? 1 - u / .12 : u > .88 ? -(u - .88) / .12 : 0; }
   const s = CFG.fly.sens * opt.sens, m = 160; turn(clamp(e.movementX, -m, m), clamp(e.movementY, -m, m), s);
 });
 addEventListener('mousedown', (e) => { if (state !== 'play' || e.button || isTouch()) return; if (!locked) lock(); dash(); });
 addEventListener('keydown', (e) => {
+  if (e.code === 'KeyM' && !e.repeat) return setMute(!opt.mute);
   if (e.code === 'KeyR' && state === 'end') return play(); if (state !== 'play') return;
   if (['Space', 'Tab', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault(); if (e.code === 'Escape') return pause(); if (e.repeat) return;
   keys.add(e.code); if (e.code === 'KeyE') toggleLand(); if (e.code === 'Space' && fly.landed) takeoff();
 });
 addEventListener('keyup', (e) => keys.delete(e.code));
-$('sens').value = opt.sens; $('vol').value = opt.vol; $('inv').checked = opt.inv;
-$('sens').oninput = (e) => { opt.sens = +e.target.value; store.set('opt', opt); }; $('vol').oninput = (e) => { opt.vol = +e.target.value; setVolume(opt.vol); store.set('opt', opt); }; $('inv').onchange = (e) => { opt.inv = e.target.checked; store.set('opt', opt); };
+$('sens').value = opt.sens; $('vol').value = opt.vol; $('inv').checked = opt.inv; setMute(!!opt.mute); $('mute').onchange = (e) => setMute(e.target.checked);
+$('sens').oninput = (e) => { opt.sens = +e.target.value; store.set('opt', opt); }; $('vol').oninput = (e) => { opt.vol = +e.target.value; setMute(false); }; $('inv').onchange = (e) => { opt.inv = e.target.checked; store.set('opt', opt); };
 
 // ---------- 飛行 ----------
 const ray = new T.Raycaster();
