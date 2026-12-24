@@ -4,6 +4,7 @@
 
 **玩：**
 
+- 最新試玩版，有立體聲效同新光影，手機、平板、電腦都得（v0.4）：https://zvezdaivan.github.io/deadfly/v0.4/
 - 手機、平板、電腦都得（v0.3.1）：https://zvezdaivan.github.io/deadfly/mobile/
 - 只限電腦（v0.2.1，手機開會自動轉去上面嗰版）：https://zvezdaivan.github.io/deadfly/
 
