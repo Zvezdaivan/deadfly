@@ -9,7 +9,11 @@
 - 手機、平板、電腦都得（v0.3.1）：https://zvezdaivan.github.io/deadfly/mobile/
 - 只限電腦（v0.2.1，手機開會自動轉去上面嗰版）：https://zvezdaivan.github.io/deadfly/
 
-**下一關《東蟑西望》（原型）：** 今次你係隻曱甴，夜晚衝出嚟嚇人，飛中人會暈低。手機、平板、電腦都得（v0.2）：https://zvezdaivan.github.io/deadfly/roach/v0.2/
+**下一關《東蟑西望》（原型）：** 今次你係隻曱甴，夜晚衝出嚟嚇人，飛中人會暈低。拖鞋級別一至五隻，五隻就全屋人殺到。
+
+- 電腦版（v0.5）：https://zvezdaivan.github.io/deadfly/roach/v0.5/pc/
+- 手機、平板版（v0.5）：https://zvezdaivan.github.io/deadfly/roach/v0.5/mobile/
+- 上一個原型（v0.2）：https://zvezdaivan.github.io/deadfly/roach/v0.2/
 
 唔使安裝，唔使登入。手機用畫面上嘅搖桿同掣，建議打橫玩。電腦按鍵如下：
 
