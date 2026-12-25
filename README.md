@@ -11,6 +11,7 @@
 
 **下一關《東蟑西望》（原型）：** 今次你係隻曱甴，夜晚衝出嚟嚇人，飛中人會暈低。拖鞋級別一至五隻，五隻就全屋人殺到。
 
+- 測試中（v0.6 高畫質，只喺 `roach-v0.6` 呢個 branch）：`roach/v0.6/pc/`、`roach/v0.6/mobile/`；電腦版網址加 `?bench=1` 會自動比較三級畫質嘅流暢度。素材來源見 `roach/v0.6/pc/CREDITS.md`
 - 最新電腦版（v0.5.2）：https://zvezdaivan.github.io/deadfly/roach/v0.5.2/pc/
 - 最新手機、平板版（v0.5.2）：https://zvezdaivan.github.io/deadfly/roach/v0.5.2/mobile/
 - 上一版電腦版（v0.5）：https://zvezdaivan.github.io/deadfly/roach/v0.5/pc/
