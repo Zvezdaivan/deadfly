@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-HK" data-mode="pc">
+<head>
+<meta charset="utf-8">
+<script>if(/iPhone|iPad|Android/.test(navigator.userAgent)&&!/[?&]stay/.test(location.search))location.replace('../mobile/'+location.search+location.hash)</script>
+<title>東蟑西望</title>
+<meta name="claude:search" content="A 3D browser game in Cantonese where you play a cockroach in a Hong Kong public-housing flat at night. Crawl over floors, walls and cabinets, burst out of hiding to scare mum and her daughter, unlock jumping and flying as their fear grows, then fly into them so they faint onto their own belongings. Score is the HK$ value of the damage. Brown and black look with funny cartoon cockroach art. Keyboard and mouse, or touch controls on phones and tablets. Prototype.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d120a">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="東蟑西望"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="vendor/three.core.js"><link rel="modulepreload" href="vendor/three.module.js"><link rel="modulepreload" href="vendor/cannon-es.js"><link rel="modulepreload" href="js/main.js"><link rel="modulepreload" href="js/models.js"><link rel="modulepreload" href="js/people.js"><link rel="modulepreload" href="js/roach.js"><link rel="modulepreload" href="js/art.js"><link rel="modulepreload" href="js/room.js">
+</head>
+<body>
+<canvas id="view" aria-label="遊戲畫面"></canvas>
+<div id="hud" hidden>
+  <div id="bill"><span>破壞總值</span><b id="score">HK$0</b><em id="combo"></em></div>
+  <div id="clock">3:00</div>
+  <div id="lives" aria-label="剩餘生命"></div>
+  <div id="bars">
+    <label class="fear">驚嚇度 <i><u id="scare"></u><s></s></i><b id="scaren">0</b></label>
+    <div class="marks"><span>跳</span><span>飛</span></div>
+    <label class="fuel">飛行 <i><u id="fuel"></u></i></label>
+    <label>衝刺 <i><u id="dash"></u></i></label>
+  </div>
+  <div id="heat" aria-label="拖鞋級別"><svg viewBox="0 0 34 26"><path d="M3 17q0-7 10-7h12q7 0 7 6 0 6-8 6H11q-8 0-8-5z" fill="#e2a23a" stroke="#120a05" stroke-width="2"/><path d="M12 10q8-9 16 1l-4 6H16z" fill="#fff0cc" stroke="#120a05" stroke-width="2" stroke-linejoin="round"/></svg><svg viewBox="0 0 34 26"><path d="M3 17q0-7 10-7h12q7 0 7 6 0 6-8 6H11q-8 0-8-5z" fill="#e2a23a" stroke="#120a05" stroke-width="2"/><path d="M12 10q8-9 16 1l-4 6H16z" fill="#fff0cc" stroke="#120a05" stroke-width="2" stroke-linejoin="round"/></svg><svg viewBox="0 0 34 26"><path d="M3 17q0-7 10-7h12q7 0 7 6 0 6-8 6H11q-8 0-8-5z" fill="#e2a23a" stroke="#120a05" stroke-width="2"/><path d="M12 10q8-9 16 1l-4 6H16z" fill="#fff0cc" stroke="#120a05" stroke-width="2" stroke-linejoin="round"/></svg><svg viewBox="0 0 34 26"><path d="M3 17q0-7 10-7h12q7 0 7 6 0 6-8 6H11q-8 0-8-5z" fill="#e2a23a" stroke="#120a05" stroke-width="2"/><path d="M12 10q8-9 16 1l-4 6H16z" fill="#fff0cc" stroke="#120a05" stroke-width="2" stroke-linejoin="round"/></svg><svg viewBox="0 0 34 26"><path d="M3 17q0-7 10-7h12q7 0 7 6 0 6-8 6H11q-8 0-8-5z" fill="#e2a23a" stroke="#120a05" stroke-width="2"/><path d="M12 10q8-9 16 1l-4 6H16z" fill="#fff0cc" stroke="#120a05" stroke-width="2" stroke-linejoin="round"/></svg><b id="heatn"></b></div>
+  <div id="muted" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="M16 9.500l5 5M21 9.500l-5 5"/></svg>靜音（M）</div>
+  <div id="who"></div>
+  <div id="edge" aria-hidden="true"></div>
+  <div id="tip"></div><div id="toast" role="status"></div><div id="card" role="status"></div><div id="speech"></div><div id="feed"></div><div id="dbg"></div>
+</div>
+<div id="touch" hidden>
+  <div id="base"><i id="knob"></i></div>
+  <p id="hintl">拇指拖住呢邊<br> 爬行</p><p id="hintr">拖住呢邊<br> 轉向</p>
+  <button id="brot">打橫部機，視野闊啲　✕</button>
+  <button id="bup" aria-label="上升">升</button><button id="bdown" aria-label="下降">降</button>
+  <button id="bland">跳</button><button id="bdash">衝刺</button>
+  <button id="bmute" aria-label="靜音" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="snd" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+  <button id="bpause" aria-label="暫停"><svg viewBox="0 0 20 20" width="20" height="20"><path d="M5 3h3.500v14H5zM11.500 3H15v14h-3.500z" fill="currentColor"/></svg></button>
+</div>
+<main id="menu">
+  <div class="mA">
+  <div id="hero"></div><h1>東蟑西望</h1>
+  <p id="lead">你係一隻曱甴，嚇到佢哋自己打爛間屋。升到五隻拖鞋，全屋人就殺過嚟！</p>
+  <button id="start" disabled>載入緊……</button>
+  <div id="more2" hidden><button id="redo">重新開始</button><button id="quit">返主頁</button></div>
+  <p id="best"></p>
+  <p id="other" hidden></p>
+  </div>
+  <div class="mB">
+  <div id="lineup"></div>
+  <div class="keys tkeys">
+    <span><b>左邊畫面</b>拇指拖住爬行</span><span><b>右邊畫面</b>拖住轉向</span><span><b>爬牆</b>向住牆或者櫃一路行</span><span><b>衝刺</b>閃避攻擊</span><span><b>跳／飛</b>再撳就飛，有升降掣</span><span><b>匿埋</b>入梳化底、櫃底甩身</span><span id="turnhint">打橫部機玩，視野闊啲</span>
+  </div>
+  <div class="keys dkeys">
+    <span><kbd>滑鼠</kbd>轉向</span><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>爬行、爬牆</span>
+    <span><kbd>Space</kbd>跳，再撳就飛</span><span><kbd>左鍵</kbd>衝刺閃避</span><span><kbd>Space</kbd><kbd>Shift</kbd>飛行升、降</span><span><kbd>E</kbd>飛緊時落地</span><span><b>匿埋</b>入梳化底、櫃底甩身</span><span><kbd>Esc</kbd>暫停</span>
+  </div>
+  <fieldset class="diff"><legend>難易度</legend>
+    <label><input type="radio" name="diff" value="easy"><span>低</span></label><label><input type="radio" name="diff" value="mid"><span>中</span></label><label><input type="radio" name="diff" value="hard"><span>高</span></label>
+    <p id="difftip"></p>
+  </fieldset>
+  <div class="opts">
+    <label>轉向靈敏度<input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1"></label>
+    <label>音量<input id="vol" type="range" min="0" max="1" step="0.05" value="0.6"></label>
+    <label id="tierl">畫質<select id="tier"><option value="0">標準（最順、最慳電）</option><option value="1">高</option><option value="2">極高（要好顯示卡）</option></select><a href="?bench=1">測流暢度</a></label>
+    <div class="ticks"><label><input id="inv" type="checkbox">反轉上下</label><label><input id="mute" type="checkbox">靜音<kbd class="kb">M</kbd></label><label><input id="low" type="checkbox">降低解像度</label><label id="spk" hidden><input id="talk" type="checkbox">粵語讀白</label><label class="tonly"><input id="follow" type="checkbox">鏡頭自動跟</label></div>
+  </div>
+  </div>
+</main>
+<div id="cue" hidden aria-hidden="true">↓ 向下捲</div>
+<section id="end" hidden>
+  <div id="receipt"></div>
+</section>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
