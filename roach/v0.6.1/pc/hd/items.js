@@ -6,7 +6,7 @@ const base = new URL('items/', import.meta.url), TL = new T.TextureLoader(), cac
 const tex = async (n, srgb) => { const t = await again(new URL((LITE ? 's/' : '') + n, base).href, (u) => TL.loadAsync(u)); t.flipY = false; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = LITE ? 4 : 8; if (srgb) t.colorSpace = T.SRGBColorSpace; return t; };
 export const loadItem = (k) => { if (!cache.has(k)) cache.set(k, go(k)); return cache.get(k); };
 async function go(k) {
-  const b = await buffer(new URL(k + '.bin', base)), n = new DataView(b).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = 4 + n, g = new T.Group();
+  const b = await buffer(new URL((LITE ? 's/' : '') + k + '.bin', base)), n = new DataView(b).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = 4 + n, g = new T.Group();
   await Promise.all(H.parts.map(async (e) => {
     const P = new Uint16Array(b, o + e.p, e.v * 3), p = new Float32Array(e.v * 3); for (let i = 0; i < p.length; i++) p[i] = H.lo[i % 3] + P[i] / 65535 * (H.hi[i % 3] - H.lo[i % 3]);
     const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(p, 3)); G.setAttribute('normal', new T.BufferAttribute(new Int8Array(b, o + e.N, e.v * 4), 4, true)); G.setAttribute('uv', new T.BufferAttribute(new Float32Array(b, o + e.u, e.v * 2), 2)); G.setIndex(new T.BufferAttribute(new (e.v < 65536 ? Uint16Array : Uint32Array)(b, o + e.I, e.i), 1));
