@@ -371,7 +371,7 @@ function frame(now) {
   if (state === 'play') { acc = Math.min(acc + dt, 4 / 60); while (acc >= 1 / 60 && state === 'play') { tick(1 / 60); acc -= 1 / 60; } }
   render(dt, now / 1000);
   if (state === 'play') { slow = fps < (LITE ? 26 : 42) ? slow + dt : 0; // 唔夠順：先降解像度，再熄額外光源，最後再降
-    if (slow > 3) { slow = 0; const q = Math.min(quality, devicePixelRatio); if (q > 1.15) { quality = Math.max(1.1, q - .3); resize(); } else if (lights.tv?.visible) extras(false); else if (q > .8) { quality = .8; resize(); } } }
+    if (slow > 3) { slow = 0; if (hd?.degrade()) return void (window.__stop || requestAnimationFrame(frame)); const q = Math.min(quality, devicePixelRatio); if (q > 1.15) { quality = Math.max(1.1, q - .3); resize(); } else if (lights.tv?.visible) extras(false); else if (q > .8) { quality = .8; resize(); } } }
   if (debug) $('dbg').textContent = `FPS ${fps.toFixed(0)}\n活動物件 ${world.bodies.filter((b) => b.type === 1 && b.sleepState !== 2).length}\n碎片 ${shards.length}\n${here.map((p) => p.kind + ' ' + p.state).join('\n')}\n畫面 ${hd?.post.calls ?? gl.info.render.calls}`;
   if (!window.__stop) requestAnimationFrame(frame);
 }
