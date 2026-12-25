@@ -1,8 +1,9 @@
 // 擬真人物：MakeHuman 骨架模型，由原本嘅動作系統（people.js 嘅關節）帶住郁
 import * as T from '../vendor/three.module.js';
+import { again, buffer } from './net.js';
 import { canvasTex, cloth as weave, LITE } from '../js/kit.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), UP = V(0, 1, 0), Q = () => new T.Quaternion(), base = new URL('.', import.meta.url), loader = new T.TextureLoader();
-const tex = async (n, srgb = true, rep) => { const t = await loader.loadAsync(new URL(`tex/${LITE ? 's/' : ''}${n}.webp`, base).href); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = LITE ? 4 : 8; if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep, rep); } return t; };
+const tex = async (n, srgb = true, rep) => { const t = await again(new URL(`tex/${LITE ? 's/' : ''}${n}.webp`, base).href, (u) => loader.loadAsync(u)); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = LITE ? 4 : 8; if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep, rep); } return t; };
 const std = (o) => new T.MeshStandardMaterial({ roughness: .8, ...o });
 // 每人嘅膚色、髮色、衫色
 const LOOK = { mum: { skin: 0xffe9d8, hair: 0x4a3a34, trousers: ['#2b3f58', '#41566f'], apron: ['#efe6d2', '#ffffff'], band: 0xc23a2c }, dad: { skin: 0xf6d9c0, hair: 0x33302e, trousers: ['#6b6f52', '#8a8e6d'] }, gran: { skin: 0xfaeadc, hair: 0xb9b6b2, trousers: ['#332f3b', '#4a4553'], apron: ['#5c8f86', '#8fbdb2'], band: 0x8a4a3a }, girl: { skin: 0xfff0e4, hair: 0x2e2624, trousers: ['#22304e', '#33456a'] } };
@@ -19,7 +20,7 @@ async function materials(k) {
   m.frame = std({ color: k === 'girl' ? 0x3a2a2a : k === 'dad' ? 0x1c1c1e : 0x5a3a28, roughness: .3 }); return m;
 }
 export async function loadHuman(k) {
-  const [buf, mats] = await Promise.all([fetch(new URL(`people/${k}.bin`, base)).then((r) => r.arrayBuffer()), materials(k)]), n = new DataView(buf).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), o = 4 + n;
+  const [buf, mats] = await Promise.all([buffer(new URL(`people/${k}.bin`, base)), materials(k)]), n = new DataView(buf).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), o = 4 + n;
   const bones = H.bones.map(([name]) => Object.assign(new T.Bone(), { name })), rest = {}, tail = {}, idx = {}; H.bones.forEach(([name, p, x, y, z, a, b, c], i) => { rest[name] = V(x, y, z); tail[name] = V(a, b, c); idx[name] = i; const q = p < 0 ? null : H.bones[p]; bones[i].position.set(x - (q ? q[2] : 0), y - (q ? q[3] : 0), z - (q ? q[4] : 0)); if (q) bones[p].add(bones[i]); });
   const rig = new T.Group(); rig.add(bones[0]); const inv = H.bones.map(([, , x, y, z]) => new T.Matrix4().makeTranslation(-x, -y, -z)), sk = new T.Skeleton(bones, inv), meshes = [];
   for (const e of H.parts) {
