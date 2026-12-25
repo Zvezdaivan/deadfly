@@ -371,7 +371,7 @@ function frame(now) {
   if (state === 'play') { acc = Math.min(acc + dt, 4 / 60); while (acc >= 1 / 60 && state === 'play') { tick(1 / 60); acc -= 1 / 60; } }
   render(dt, now / 1000);
   if (state === 'play') { slow = fps < (hd && LITE ? 45 : LITE ? 26 : 42) ? slow + dt : 0; // 唔夠順：先降解像度，再熄額外光源，最後再降
-    if (slow > 3) { slow = 0; if (hd?.degrade(fps)) return void (window.__stop || requestAnimationFrame(frame)); const q = Math.min(quality, devicePixelRatio); if (q > 1.15) { quality = Math.max(1.1, q - .3); resize(); } else if (lights.tv?.visible) extras(false); else if (q > .8) { quality = .8; resize(); } } }
+    if (hd) hd.tune(fps, dt); if (slow > (hd && LITE ? 1.5 : 3)) { slow = 0; if (hd?.degrade(fps)) return void (window.__stop || requestAnimationFrame(frame)); const q = Math.min(quality, devicePixelRatio); if (q > 1.15) { quality = Math.max(1.1, q - .3); resize(); } else if (lights.tv?.visible) extras(false); else if (q > .8) { quality = .8; resize(); } } }
   if (debug) $('dbg').textContent = `FPS ${fps.toFixed(0)}\n活動物件 ${world.bodies.filter((b) => b.type === 1 && b.sleepState !== 2).length}\n碎片 ${shards.length}\n${here.map((p) => p.kind + ' ' + p.state).join('\n')}\n畫面 ${hd?.post.calls ?? gl.info.render.calls}`;
   if (!window.__stop) requestAnimationFrame(frame);
 }
@@ -387,5 +387,5 @@ poster(); $('hero').innerHTML = art('look'); $('lineup').innerHTML = [['boo', '�
 function goBench() { if (!new URLSearchParams(location.search).has('bench')) return; import('./bench.js').then((m) => { benching = true; window.__stop = 1; setTimeout(() => m.bench({ T, gl, cam, crew, world, tier: TIER, hd, frame: (dt, t) => render(dt, t) }), 300); }); }
 $('tier').value = TIER; if (LITE) $('tier').lastElementChild.remove(); if (HDFAIL) { $('hdnote').hidden = false; $('hdnote').textContent = '上兩次高畫質載入途中停咗，已自動改用標準畫質。想再試可以揀返「高」。'; } const mark = (n) => { if (LITE) store.set('hdtry', n); };  $('tier').onchange = (e) => { opt.tier = +e.target.value; store.set('opt', opt); mark(0); const u = new URL(location); u.searchParams.delete('q'); location.replace(u); };
 requestAnimationFrame(frame);
-if (TIER) { mark((store.get?.('hdtry', 0) ?? 0) + 1); gl.domElement.addEventListener('webglcontextlost', () => { mark(2); location.reload(); }); } // 載入途中死機會記低，兩次就退返標準
+if (TIER) { mark((store.get?.('hdtry', 0) ?? 0) + 1); let lost = false; addEventListener('pagehide', () => { if (!lost) mark(0); }); /* 自己離開唔算死機 */ gl.domElement.addEventListener('webglcontextlost', () => { mark(2); lost = true; location.reload(); }); } // 載入途中死機會記低，兩次就退返標準
 if (TIER) import('../hd/index.js').then((m) => m.install({ T, gl, scene, cam, crew, items, shards, groups, lights, flyG, tier: TIER, find, here: () => here, fly }, (w) => { $('start').textContent = `載入高清素材：${w}…`; })).then((h) => { hd = h; setTimeout(() => mark(0), 12000); if (window.__fly) window.__fly.hd = h; resize(); }).catch((e) => { console.warn('高畫質載入唔到，用返標準', e); $('hdnote').hidden = false; $('hdnote').textContent = '高清素材載入唔到，而家用緊標準畫質。網絡好啲再重新整理就得。'; mark(0); if (window.__fly) window.__fly.hdError = String(e.stack || e); }).finally(ready).finally(goBench); else goBench();

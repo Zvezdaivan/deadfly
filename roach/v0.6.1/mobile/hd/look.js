@@ -21,7 +21,8 @@ const FP = `varying vec3 vWP; varying vec3 vLP; varying vec3 vLN; uniform vec4 s
 uniform mediump sampler3D giA; uniform mediump sampler3D giB; uniform highp sampler2DArray sfA; uniform highp sampler2DArray sfN; uniform vec3 giO, giS, giD; uniform float giM, giBath;
 #ifdef PHONE
 uniform vec4 giL[4], giC[4]; // 手機：電視、枱燈、電腦、廁所燈直接加入漫射光，唔使逐盞計反光
-vec3 giLamp(vec3 p, vec3 n) { vec3 s = vec3(0.); for (int i = 0; i < 4; i++) { vec3 l = giL[i].xyz - p; float d = length(l), k = clamp(1. - pow(d / giL[i].w, 4.), 0., 1.); s += giC[i].rgb * (max(0., dot(n, l) / d) * k * k / max(pow(d, giC[i].a), .01)); } return s; }
+vec3 one(vec4 L, vec4 C, vec3 p, vec3 n) { vec3 l = L.xyz - p; float d2 = dot(l, l), i = inversesqrt(d2 + .01), k = max(0., 1. - d2 * d2 / (L.w * L.w * L.w * L.w)); return C.rgb * (max(0., dot(n, l) * i) * k * k * i * sqrt(i) * C.a); }
+vec3 giLamp(vec3 p, vec3 n) { if (p.x > -23.5) return p.z < 18.8 ? one(giL[0], giC[0], p, n) + one(giL[1], giC[1], p, n) : vec3(0.); return p.z > 18.8 ? one(giL[3], giC[3], p, n) : one(giL[2], giC[2], p, n); }
 #endif
 vec3 giAt(vec3 p, vec3 n) { vec3 q = clamp((p + n * .6 - giO) / giS + .5 / giD, .5 / giD, 1. - .5 / giD); vec3 a = texture(giA, q).rgb, d = (texture(giB, q).rgb - .5) * 4.; a *= a * giM; float k = giBath; if (p.x > -48.4 && p.x < -24.4 && p.z > 18.8 && p.z < 38.4) a *= k; return a * max(.12, 3.14159 + 2.0944 * dot(d, n)); }
 `;
@@ -48,13 +49,13 @@ const envChunk = () => ENV ??= T.ShaderChunk.envmap_physical_pars_fragment.repla
  if (vWP.x > -23.5 && vWP.z < 18.7) { vec3 bx = mix(vec3(-23., 0., -18.), vec3(33., 25., 18.), step(vec3(0.), reflectVec)); vec3 tt = (bx - vWP) / (reflectVec + sign(reflectVec) * 1e-4 + 1e-5); float t0 = max(0., min(tt.x, min(tt.y, tt.z))); reflectVec = normalize(vWP + reflectVec * t0 - vec3(4., 12., 11.)); }`);
 export async function loadLook(gl) {
   const [a, n, g, j] = await Promise.all([bits('surf_a.webp'), bits('surf_n.webp'), bits('gi.webp'), get(new URL('gi.json', base)).then((r) => r.json())]);
-  const arr = (d) => { const t = new T.DataArrayTexture(new Uint8Array(d.data.buffer), d.width, d.width, 8); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = LITE ? 2 : 8; t.needsUpdate = true; return t; }; U.sfA.value = arr(a); U.sfN.value = arr(n);
+  const arr = (d) => { const t = new T.DataArrayTexture(new Uint8Array(d.data.buffer), d.width, d.width, 8); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = LITE ? 1 : 8; t.needsUpdate = true; return t; }; U.sfA.value = arr(a); U.sfN.value = arr(n);
   const [W, H, D] = j.dim, vol = (off) => { const o = new Uint8Array(W * H * D * 4); for (let i = 0; i < W * H * D; i++) { const y = (i / W) | 0, x = i % W, s = (y * W * 2 + x + off) * 4; o[i * 4] = g.data[s]; o[i * 4 + 1] = g.data[s + 1]; o[i * 4 + 2] = g.data[s + 2]; o[i * 4 + 3] = 255; } const t = new T.Data3DTexture(o, W, H, D); t.magFilter = t.minFilter = T.LinearFilter; t.wrapS = t.wrapT = t.wrapR = T.ClampToEdgeWrapping; t.needsUpdate = true; return t; };
   U.giA.value = vol(0); U.giB.value = vol(W); U.giO.value.set(...j.org); U.giD.value.set(W, H, D); U.giS.value.set(W, H, D).multiplyScalar(j.st); U.giM.value = j.max;
   const P = T.MeshStandardMaterial.prototype; P.onBeforeCompile = function (s) {
     const k = kind(this); Object.assign(s.uniforms, U, { sfK: { value: new T.Vector4(k[1], k[2], k[3], k[4]) }, sfL: { value: k[0] } });
     s.vertexShader = VP + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + VS);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + (LITE ? '#define PHONE\n' : '') + FP).replace('#include <envmap_physical_pars_fragment>', envChunk()).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>' + SURF).replace('#include <lights_fragment_maps>', T.ShaderChunk.lights_fragment_maps.replace('irradiance += getIBLIrradiance( geometryNormal );', '') + GI);
-  }; P.customProgramCacheKey = () => 'hd10';
+  }; P.customProgramCacheKey = () => 'hd11';
 }
 export const refresh = (scene) => scene.traverse((o) => { for (const m of [].concat(o.material || [])) if (m.isMeshStandardMaterial) m.needsUpdate = true; });
