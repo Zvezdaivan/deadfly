@@ -11,10 +11,15 @@
 
 **下一關《東蟑西望》（原型）：** 今次你係隻曱甴，夜晚衝出嚟嚇人，飛中人會暈低。拖鞋級別一至五隻，五隻就全屋人殺到。
 
-- 最新電腦版（v0.5.2）：https://zvezdaivan.github.io/deadfly/roach/v0.5.2/pc/
-- 最新手機、平板版（v0.5.2）：https://zvezdaivan.github.io/deadfly/roach/v0.5.2/mobile/
-- 上一版電腦版（v0.5）：https://zvezdaivan.github.io/deadfly/roach/v0.5/pc/
-- 上一版手機、平板版（v0.5）：https://zvezdaivan.github.io/deadfly/roach/v0.5/mobile/
+- 最新電腦版（v1.0）：https://zvezdaivan.github.io/deadfly/roach/v1.0/pc/
+- 最新手機、平板版（v1.0）：https://zvezdaivan.github.io/deadfly/roach/v1.0/mobile/
+
+v1.0 有四張地圖：公屋、茶餐廳、中環寫字樓、酒樓婚宴，主頁自己揀。每張新地圖都有一批 gimmick，做齊任何三個就解鎖重頭戲。素材來源同授權見每個版本入面嘅 `CREDITS.md`。
+
+- 舊版電腦版（v0.5.2）：https://zvezdaivan.github.io/deadfly/roach/v0.5.2/pc/
+- 舊版手機、平板版（v0.5.2）：https://zvezdaivan.github.io/deadfly/roach/v0.5.2/mobile/
+- 更舊電腦版（v0.5）：https://zvezdaivan.github.io/deadfly/roach/v0.5/pc/
+- 更舊手機、平板版（v0.5）：https://zvezdaivan.github.io/deadfly/roach/v0.5/mobile/
 - 最初原型（v0.2）：https://zvezdaivan.github.io/deadfly/roach/v0.2/
 
 唔使安裝，唔使登入。手機用畫面上嘅搖桿同掣，建議打橫玩。電腦按鍵如下：
