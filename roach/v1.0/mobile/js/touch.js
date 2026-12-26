@@ -3,7 +3,7 @@ import { TOUCH } from './kit.js';
 export const stick = { x: 0, y: 0, up: 0, look: 0 }; // x 右、y 前、up 升降，全部 -1 至 1；look = 幾多隻手指拖緊轉向
 let on = TOUCH; export const isTouch = () => on;
 const $ = (i) => document.getElementById(i), R = 54;
-export function setupTouch({ playing, look, dash, land, pause, mute, used }) {
+export function setupTouch({ stars, playing, look, dash, land, pause, mute, used }) {
   const pad = $('touch'), base = $('base'), knob = $('knob'), ids = new Map(); let joy = null;
   const enable = () => { on = true; document.body.classList.add('touch'); }; if (on) enable();
   addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && !on) enable(); }, true); // 有觸控屏嘅手提電腦
@@ -17,7 +17,7 @@ export function setupTouch({ playing, look, dash, land, pause, mute, used }) {
     p.x = e.clientX; p.y = e.clientY;
   };
   pad.addEventListener('pointerdown', (e) => {
-    if (!playing()) return; if (e.cancelable) e.preventDefault(); const b = e.target.closest('button'), id = e.pointerId; try { pad.setPointerCapture(id); } catch { /* 冇都得 */ }
+    if (!playing()) return; if (e.cancelable) e.preventDefault(); const q = $('stars').getBoundingClientRect(); if (q.width && e.clientX > q.left - 10 && e.clientX < q.right + 12 && e.clientY > q.top - 8 && e.clientY < q.bottom + 12 && !e.target.closest('button')) return void stars(); const b = e.target.closest('button'), id = e.pointerId; try { pad.setPointerCapture(id); } catch { /* 冇都得 */ }
     ids.set(id, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, b });
     if (!b && !(joy === null && e.clientX < innerWidth * .45)) stick.look++;
     if (b) { b.classList.add('hit'); if (b.id === 'bdash') dash(); else if (b.id === 'bland') land(); else if (b.id === 'bup') stick.up = 1; else if (b.id === 'bdown') stick.up = -1; else if (b.id === 'bmute') mute(); else if (b.id === 'brot') used('rot'); else if (b.id === 'bpause') { reset(); pause(); } }

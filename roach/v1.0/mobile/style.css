@@ -165,3 +165,7 @@ body.cine #touch>*:not(#bpause):not(#bmute){opacity:0!important}
 #stars em{display:none}body:not(.touch) #stars em{display:block;font-style:normal;font-size:12px;font-weight:500;color:#dcc7a2;margin-bottom:2px}
 
 @media(orientation:portrait){.touch #speech{white-space:normal;width:max-content;max-width:248px;text-align:center;line-height:1.35}.touch #maps{grid-template-columns:repeat(2,1fr)}}
+
+.touch #stars b{display:flex;align-items:center;gap:7px}#stars b i{width:0;height:0;border:4.500px solid transparent;border-top:6px solid currentColor;border-bottom:0}#stars.list b i{transform:rotate(180deg)}
+.touch #stars.list{z-index:3;background:#1c120df2;padding:8px 13px;font-size:15px}.touch #stars.list span,.touch #stars.list em{display:block}.touch #stars.list em{font-style:normal;font-size:12px;font-weight:500;color:#dcc7a2}
+@media(orientation:landscape){.touch #stars.list{grid-template-columns:auto auto;column-gap:18px}.touch #stars.list b,.touch #stars.list em{grid-column:1/-1}}@media(orientation:portrait){body:has(#stars.list) #touch #brot{display:none!important}}

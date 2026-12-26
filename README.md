@@ -12,7 +12,7 @@
 **下一關《東蟑西望》（原型）：** 今次你係隻曱甴，夜晚衝出嚟嚇人，飛中人會暈低。拖鞋級別一至五隻，五隻就全屋人殺到。
 
 - 最新電腦版（v1.0）：https://zvezdaivan.github.io/deadfly/roach/v1.0/pc/
-- 最新手機、平板版（v1.0）：https://zvezdaivan.github.io/deadfly/roach/v1.0/mobile/
+- 最新手機、平板版（v1.0.1）：https://zvezdaivan.github.io/deadfly/roach/v1.0/mobile/
 
 v1.0 有四張地圖：公屋、茶餐廳、中環寫字樓、酒樓婚宴，主頁自己揀。每張新地圖都有一批 gimmick，做齊任何三個就解鎖重頭戲。素材來源同授權見每個版本入面嘅 `CREDITS.md`。
 
