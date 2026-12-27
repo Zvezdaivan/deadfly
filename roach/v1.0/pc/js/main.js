@@ -1,6 +1,7 @@
 import * as T from '../vendor/three.module.js';
 import * as C from '../vendor/cannon-es.js';
 import { CFG } from './config.js';
+import { store } from './store.js';
 import { groups, buildRoom, XE, PIANO, sweep, pushOut, fan, foam, clockHands, lights } from './room.js';
 import { buildRoach, crawl, airborne, glide, hiding, onSurface, R as RR } from './roach.js';
 import { art, artURL, face } from './art.js';
@@ -20,7 +21,7 @@ import { setSpeech, hkVoice, initAudio, setVolume, buzz, sfx, updateAudio, hushA
 const $ = (i) => document.getElementById(i), V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), UP = V(0, 1, 0);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), money = (n) => 'HK$' + n.toLocaleString('en-HK');
 const debug = new URLSearchParams(location.search).has('debug');
-const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('roach-' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('roach-' + k, JSON.stringify(v)); } catch { /* 存唔到都照玩 */ } } };
+// 設定同紀錄喺 store.js
 
 let gl;
 try { gl = new T.WebGLRenderer({ canvas: $('view'), antialias: true }); } catch { $('lead').textContent = '你個瀏覽器開唔到 3D 畫面（WebGL）。請開啟硬件加速，或者換 Chrome／Edge 再試。'; $('start').hidden = true; throw new Error('no webgl'); }
@@ -70,10 +71,10 @@ function cast(extra = Math.random() < .5 ? 'dad' : 'gran') { // 阿媽、阿女�
   here = [crew.mum, crew[extra], crew.girl]; for (const k in crew) { const p = crew[k]; p.enter(here.includes(p), k === 'girl' ? 1 : undefined); p.dest = null; } if (extra === 'gran' && crew.gran.spot.act === 'stir') crew.mum.enter(true, 0); crew.girl.stay = crew.girl.rest0 = 1e9; actor = here[0]; whoHud(); }
 const wreck = DEF?.cast ? makeWreck({ blocked, roomOf, scene, fly, items, shards, sys, sfx, world, stuff, top: DEF.ceil, people: () => here, toast, note: feed, busy: () => !!gim?.active, actor: (p) => { actor = p || here.slice().sort((a, b) => a.pos.distanceTo(fly.pos) - b.pos.distanceTo(fly.pos))[0]; }, scare: (p, v) => scared(p, v, 'near'), black: (t) => gim?.blackout(t), shake: (v) => { shake = Math.max(shake, v); }, onBreak: (it) => DEF.onBreak?.(it) }) : null; if (wreck) sys.onReset = () => { wreck.begin(); DEF.renew?.(); };
 const cinema = () => show?.phase === 'stare' || !!gim?.active, WORDS = { ...{ all: '全屋', family: '全家', news: '一家人全屋通緝一隻曱甴' }, ...DEF?.words };
-function drawStars() { const e = $('stars'); e.hidden = !gim; if (!gim) return; const [n, m] = gim.stars(); e.innerHTML = `<b>★ ${n}/${m}</b><em>做齊任何三個，解鎖重頭戲</em>` + gim.list.map((g) => `<span class="${g.done ? 'done' : g.id === 'final' ? g.open ? 'open' : 'shut' : ''}">${g.done ? '★' : '☆'} ${g.name}</span>`).join(''); }
+let starT = 0, starH = ''; const short = (g) => g.lv === 2 && !(G.scare >= CFG.roach.needFly) ? '識飛先' : g.lv === 1 && !(G.scare >= CFG.roach.needJump) ? '識跳先' : ''; function drawStars() { const e = $('stars'); e.hidden = !gim; if (!gim) return; const [n, m] = gim.stars(); const h = `<b>★ ${n}/${m}<i></i></b><em>做齊任何三個，解鎖重頭戲</em>` + gim.list.map((g) => `<span class="${g.done ? 'done' : g.id === 'final' ? g.open ? 'open' : 'shut' : g.wait || short(g) ? 'wait' : ''}">${g.done ? '★' : '☆'} ${g.name}${g.done || !g.star ? '' : short(g) ? `<small>${short(g)}</small>` : g.wait ? '<small>等人返位</small>' : ''}</span>`).join(''); if (h !== starH) e.innerHTML = starH = h; }
 function whoHud() { $('who').hidden = !here.length; $('who').classList.toggle('crowd', !!DEF); $('who').innerHTML = here.map((p) => `<label>${p.name} <i><u></u></i><span></span></label>`).join(''); }
 
-function reset() {
+function reset() { cardQ = [];
   G = { diff: opt.diff, score: 0, time: CFG.round, lives: CFG.lives, scare: 0, fuel: 0, downs: 0, level: 0, heat: 0, top: 0, lost: 0, last: null, bill: new Map(), bonus: 0, chain: null, t: 0 };
   heatDiff(); drawHeat(); sys.reset(); gim?.reset(); cast(); show = { phase: 'wait', t: 0 }; if (foam) foam.visible = false; bathLight(false); if (FREE) { G.scare = CFG.roach.needFly; G.fuel = 1; } spawnFly(); fly.time = 0; freeze = 0; $('feed').textContent = ''; $('toast').className = ''; hud(true);
 }
@@ -101,10 +102,13 @@ const HN = ['', '有人追你', '有人嗌救兵', WORDS.all + '搜你', '個個
 // ---------- 驚嚇度、能力 ----------
 function scared(p, v, why) {
   if (state !== 'play' || v <= 0) return; const C = CFG.roach, was = G.scare; G.scare += v; if (why !== 'show') sfx.boo(); if (why !== 'gim') feed(`${p.name}${{ far: '見到你', feet: '腳邊有嘢', face: '貼面見到你', pop: '俾你嚇餐死', near: '見到人暈低', show: '同你對望咗' }[why] || '嚇親'}　驚嚇 +${v}`);
-  if (was < C.needJump && G.scare >= C.needJump) unlock('jump', '識跳喇！', isTouch() ? '撳「跳」跳上枱面' : '撳 Space 跳上枱面');
-  if (was < C.needFly && G.scare >= C.needFly) { G.fuel = 1; setTimeout(() => state === 'play' && unlock('fly', '識飛喇！', isTouch() ? '跳起之後再撳一次就飛，飛中人會暈低' : '跳起之後再撳 Space 就飛，飛中人會暈低'), was < C.needJump ? 2600 : 0); }
+  if (was < C.needJump && G.scare >= C.needJump) tell('jump', '識跳喇！', isTouch() ? '撳「跳」跳上枱面' : '撳 Space 跳上枱面');
+  if (was < C.needFly && G.scare >= C.needFly) { G.fuel = 1; tell('fly', '識飛喇！', isTouch() ? '跳起之後再撳一次就飛，飛中人會暈低' : '跳起之後再撳 Space 就飛，飛中人會暈低'); }
   else if (G.scare >= C.needFly && fly.wing <= 0) G.fuel = Math.min(1, G.fuel + v / C.refill);
 }
+// 學識跳、飛：做緊戲、中間有大字就等一等；兩樣一齊解鎖淨係講飛；重頭戲做完先識嘅，喺側邊講聲就算
+let cardQ = []; const tell = (k, h, s) => { if (k === 'fly') cardQ = cardQ.filter((c) => c.k !== 'jump'); cardQ.push({ k, h, s, t: 0 }); };
+function stepCard(dt) { const c = cardQ[0]; if (!c || $('card').className) return; c.t += dt; if ($('toast').className && c.t < 6) return; cardQ.shift(); if (gim?.done().final) { sfx.unlock(); feed(`${c.h}${c.s}`); } else unlock(c.k, c.h, c.s); }
 let cardT; function unlock(k, h, s) { sfx.unlock(); $('toast').className = ''; $('card').innerHTML = `${art(k)}<div><b>${h}</b><span>${s}</span></div>`; $('card').className = 'on'; clearTimeout(cardT); cardT = setTimeout(() => { $('card').className = ''; }, 3400); }
 function felled(p, seg) { // 有人冧低：旁邊嘅人會俾佢壓埋，見到嘅人會更驚
   G.downs++; G.last = fly.pos.clone(); addHeat(CFG.heat.faint, 1); toast(`${p.name}暈咗！`, 1500); const q = V();
@@ -197,7 +201,7 @@ addEventListener('resize', () => requestAnimationFrame(() => moreRows()));
 const cue = () => { const m = $('menu'); $('cue').hidden = m.hidden || !isTouch() || m.scrollHeight - m.clientHeight - m.scrollTop < 12; };
 $('menu').addEventListener('scroll', cue, { passive: true }); new ResizeObserver(cue).observe($('menu')); new MutationObserver(cue).observe($('menu'), { attributes: true, childList: true, subtree: true, characterData: true });
 if (DEF?.lead) $('lead').textContent = DEF.lead; if (FREE) $('lead').textContent = `「${DEF.name}」試場：人物未入場，唔計時，一開波就識跳識飛。周圍爬下，睇吓個場順唔順。`; const lead0 = $('lead').textContent;
-function toMenu() { state = 'menu'; $('end').hidden = $('more2').hidden = true; $('menu').hidden = false; document.body.classList.remove('paused'); $('hud').classList.remove('cine'); $('card').className = ''; $('start').textContent = '出嚟嚇人'; $('lead').textContent = lead0; drawDiff(); mapUI(); }
+function toMenu() { gim?.reset(); if (show) show.phase = 'done'; if (foam) foam.visible = false; cardQ = []; state = 'menu'; $('end').hidden = $('more2').hidden = true; $('menu').hidden = false; document.body.classList.remove('paused'); $('hud').classList.remove('cine'); $('card').className = ''; $('start').textContent = '出嚟嚇人'; $('lead').textContent = lead0; drawDiff(); mapUI(); }
 // 暫停時放棄呢局：破咗紀錄照計
 function giveUp() { flushChain(); const k = bestKey(G.diff); store.set(k, Math.max(store.get(k, 0), G.score)); toMenu(); }
 $('quit').onclick = giveUp; $('redo').onclick = () => { giveUp(); play(); };
@@ -222,7 +226,7 @@ document.addEventListener('pointerlockerror', () => { fallback = true; });
 addEventListener('blur', () => { keys.clear(); held.clear(); if (!debug && !isTouch()) pause(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 const turn = (dx, dy, s) => { yaw -= dx * s; pitch = clamp(pitch - dy * s * (opt.inv ? -1 : 1), -1.45, 1.45); };
-const letGo = setupTouch({ playing: () => state === 'play', look: (x, y) => turn(x, y, .0062 * opt.sens), dash, land: hop, pause, mute: () => setMute(!opt.mute), used: (k) => { if (k === 'rot') { opt.norot = true; store.set('opt', opt); $('brot').hidden = true; } else $('hint' + k).classList.remove('on'); } });
+const letGo = setupTouch({ stars: () => { if (!gim) return; const e = $('stars'); clearTimeout(starT); if (e.classList.toggle('list')) starT = setTimeout(() => e.classList.remove('list'), 7000); }, playing: () => state === 'play', look: (x, y) => turn(x, y, .0062 * opt.sens), dash, land: hop, pause, mute: () => setMute(!opt.mute), used: (k) => { if (k === 'rot') { opt.norot = true; store.set('opt', opt); $('brot').hidden = true; } else $('hint' + k).classList.remove('on'); } });
 function setMute(m) { opt.mute = m; store.set('opt', opt); setVolume(m ? 0 : opt.vol); $('mute').checked = m; $('bmute').setAttribute('aria-pressed', m); $('muted').hidden = !m; }
 let hintT; function hints() { if (!isTouch()) return; $('brot').hidden = !!opt.norot; for (const k of ['l', 'r']) $('hint' + k).classList.add('on'); clearTimeout(hintT); hintT = setTimeout(() => { for (const k of ['l', 'r']) $('hint' + k).classList.remove('on'); }, 6000); }
 addEventListener('mousemove', (e) => {
@@ -259,7 +263,7 @@ function hop() {
 function bump(meshes, r) { let hit = false; for (const k of meshes) { const n = pushOut(fly.pos, k, r); if (!n) continue; hit = true; const v = fly.vel.dot(n); if (v < 0) fly.vel.addScaledVector(n, -v); } return hit; }
 const near = (p, r = 9) => Math.hypot(fly.pos.x - p.pos.x, fly.pos.z - p.pos.z) < r;
 function touch() { // 撞物件同撞人；企喺物件上面就回傳 true
-  let top = false; for (const it of items) if (!it.dead && !it.hung && it.mesh.position.distanceTo(fly.pos) < it.rad + RR) { const h = pushItem(it, fly.pos, RR); if (h) { const v = fly.vel.dot(h); if (v < 0) fly.vel.addScaledVector(h, -v); if (h.y > .6) top = true; } }
+  let top = false; for (const it of items) if (!it.dead && !it.hung && !it.tiers && it.mesh.position.distanceTo(fly.pos) < it.rad + RR) { const h = pushItem(it, fly.pos, RR); if (h) { const v = fly.vel.dot(h); if (v < 0) fly.vel.addScaledVector(h, -v); if (h.y > .6) top = true; } }
   for (const p of here) {
     if (p.state === 'faint') { if (near(p, 20)) bump(p.core, RR); continue; } if (!near(p)) continue;
     if (fly.wing > 0 && near(p, 2.3) && fly.pos.y < 17 + p.base) { const d = fly.vel.clone().setY(0); if (d.lengthSq() < 1) d.copy(ahead()); d.normalize(); const out = p.faint(d); if (out) { freeze = .07; shake = .7; sfx.splat(); if (isTouch()) navigator.vibrate?.(60); scared(p, 25, 'face'); p.scare = Math.min(100, p.scare + 25); G.fuel = 1; } else p.shock(5, 'face'); fly.vel.copy(d.multiplyScalar(-13)).setY(9); fly.pos.addScaledVector(fly.vel, .03); }
@@ -301,6 +305,7 @@ function tick(dt) {
   if (freeze > 0) { freeze -= dt; return; }
   G.t += dt; if (G.t > 1) sys.live = true; if (!FREE) G.time -= dt;
   if (stepShow(dt)) { crew.girl.step(dt, fly); world.step(dt); sys.step(dt, G.t); G.time += dt; return; }
+  if (!gim?.active) stepCard(dt); if (gim && (G.look = (G.look || 0) - dt) <= 0) { G.look = .8; drawStars(); }
   if (gim) { const c = gim.step(dt); gim.fx(dt); wreck.fx(dt); if (c || gim.active) { for (const p of [...here]) p.step(dt, fly); world.step(dt / 2); world.step(dt / 2); sys.step(dt, G.t); wreck.step(dt, G.t); G.time += dt; if (G.chain && (G.chain.t -= dt) <= 0) flushChain(); return; } }
   stepFly(dt); if (state !== 'play') return; for (const p of [...here]) p.step(dt, fly); stepHeat(dt);
   for (const it of items) if (it.hot > 0) { it.hot -= dt; if (!it.dead && !fly.dead && !fly.safe && it.body.velocity.length() > 6 && it.mesh.position.distanceTo(fly.pos) < it.r + .55) { it.hot = 0; killed('thing'); } }

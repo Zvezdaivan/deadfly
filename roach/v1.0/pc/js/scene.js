@@ -1,8 +1,9 @@
 // 揀地圖。UAT 用 'pick'（主頁自選）；正式推出改做 'draw'（第一局屋企，之後抽籤，玩過先解鎖自選）
+import { store } from './store.js';
 import cafe from './scenes/cafe.js';
 import office from './scenes/office.js';
 import banquet from './scenes/banquet.js';
-const Q = new URLSearchParams(location.search), get = (k, d) => { try { return JSON.parse(localStorage.getItem('roach-' + k)) ?? d; } catch { return d; } }, set = (k, v) => { try { localStorage.setItem('roach-' + k, JSON.stringify(v)); } catch { /* 存唔到都照玩 */ } };
+const Q = new URLSearchParams(location.search), { get, set } = store;
 export const MAPMODE = Q.get('map') || 'pick';
 export const MAPS = [{ id: 'home', name: '公屋', sub: '夜晚' }, { id: 'cafe', name: '茶餐廳', sub: '午市' }, { id: 'office', name: '中環寫字樓', sub: '夜晚 OT' }, { id: 'banquet', name: '酒樓婚宴', sub: '七點，未開席' }];
 const DEFS = { cafe, office, banquet }, ok = (s) => MAPS.some((m) => m.id === s);

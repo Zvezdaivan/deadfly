@@ -1,6 +1,6 @@
 // 調校手感、難度同價錢，全部喺呢個檔案。長度單位：1 = 10 厘米。
 export const CFG = {
-  version: '1.0', scoreVersion: 3,
+  version: '1.0.2', scoreVersion: 3,
   round: 240, lives: 3,
   statue: 'guanyin',            // 'guanyin' 觀音 | 'cat' 招財貓
   gravity: 60,

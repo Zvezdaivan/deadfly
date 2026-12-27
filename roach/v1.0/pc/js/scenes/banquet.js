@@ -89,6 +89,11 @@ export default {
         const Q = r + .31; block(x - Q, x + Q, z - .41 * Q, z + .41 * Q); block(x - .41 * Q, x + .41 * Q, z - Q, z + Q); block(x - .73 * Q, x + .73 * Q, z - .73 * Q, z + .73 * Q); } else block(x - r * .8, x + r * .8, z - r * .8, z + r * .8);
       hards(L); };
     TB.forEach(([x, z, r, n], i) => table(x, z, r, n, false, i)); MT.forEach(([x, z, r, n], i) => table(x, z, r, n, true, i)); table(...CK, 0, false, 0, false); table(...CT, 0, false, 0, false);
+    // 蛋糕枱、香檳枱四面掛條紅絲帶落地：未識跳都爬得上枱
+    for (const [x, z, r] of [CK, CT]) { const Rr = r * 10, L = [], cx = X(x), cz = Z(z); for (let k = 0; k < 4; k++) {
+      const [c, s] = [[1, 0], [0, 1], [-1, 0], [0, -1]][k], q = (g, m, lx, y, o, rx = 0, rz = 0, sc) => put(m === gold ? 'gold' : 'ribbon', m, at2(at(g, lx, y, o, rx, 0, rz, sc), x, 0, z, PI / 2 - k * PI / 2));
+      q(rbox(1.7, 7.6, .1, .04), red, 0, 3.8, Rr + 1.05, -Math.atan(1.4 / 7.5)); q(rbox(1.7, .08, 1.2, .03), red, 0, 7.55, Rr - .25); for (const e of [-1, 1]) { q(ball(.5, 14, 10), red, e * .72, 7.05, Rr + .62, 0, e * .3, [1.35, .72, .55]); q(rbox(.5, 1.7, .08, .03), red, e * .42, 5.95, Rr + .82, -.2, e * .28); } q(ball(.26, 12, 9), gold, 0, 7.02, Rr + .85);
+      for (const [y0, y1, b] of [[0, 3.6, Rr + 1.35], [3.6, 7.5, Rr + .75]]) { const w = .85, a = Rr - .2; L.push(c ? [cx + (c > 0 ? a : -b), cx + (c > 0 ? b : -a), y0, y1, cz - w, cz + w, 1] : [cx - w, cx + w, y0, y1, cz + (s > 0 ? a : -b), cz + (s > 0 ? b : -a), 1]); } } hards(L); }
     for (const k in lists) { const [m, L] = lists[k]; const q = new T.Mesh(merge(L), m); q.castShadow = k !== 'glass'; q.receiveShadow = true; cur().add(q); }
     // 蛋糕、香檳塔後面花門
     { const L = [[], [], []]; for (let i = 0; i < 46; i++) { const a = i / 45 * PI, s = 1 + (i % 3) * .03; for (const cx of [CK[0]]) L[i % 3].push(at(ball(1.05 + (i * 7 % 5) * .12, 9, 7), X(cx) + Math.cos(a) * 11.5 * s, 3 + Math.sin(a) * 21 * s, Z(2.35) + (i % 4 - 1.5) * .5, i, i, 0, [1, .8, 1])); } [M(0xf4dcd6, { roughness: .85 }), M(0xc93a46, { roughness: .85 }), M(0x7f9c70, { roughness: .9 })].forEach((m, i) => fine(merge(L[i]), m, 13, 0, 8)); for (const s of [-1, 1]) { ghost(CK[0] + s * 1.15 - .1, CK[0] + s * 1.15 + .1, 0, 16, 2.25, 2.45); block(CK[0] + s * 1.15 - .1, CK[0] + s * 1.15 + .1, 2.25, 2.45); fine(cyl(.9, 1.1, 1.2, 16), rose, CK[0] + s * 1.15, .6, 2.35); } }

@@ -135,7 +135,7 @@ body:not(.touch).paused #menu #lead{min-height:4.7em}@media(max-width:900px){bod
 body:not(.touch).paused #menu #hero{max-height:136px}#turnhint{display:none}
 
 /* ---------- v0.5.2：手機版 UAT ---------- */
-#cue{position:fixed;left:0;right:0;bottom:0;padding:34px 0 calc(8px + env(safe-area-inset-bottom,0px));text-align:center;font-size:14px;font-weight:700;color:var(--gold);background:linear-gradient(#0e080400,#0e0804f2 62%);pointer-events:none}
+#cue{position:fixed;left:0;right:0;bottom:0;padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px));text-align:center;font-size:14px;font-weight:700;color:var(--gold);background:#0e0804;border-top:1px solid #e2a23a55;pointer-events:none}
 @media(orientation:landscape){.touch #toast{font-size:min(30px,3.4vw);top:max(30%,calc(108px + var(--t)))}#touch #hintl br,#touch #hintr br{display:none}#touch #hintl{width:auto;left:calc(166px + var(--l))!important;bottom:calc(66px + var(--b))!important}#touch #hintr{bottom:calc(108px + var(--b));right:calc(20px + var(--r))}}
 @media(orientation:landscape) and (max-width:620px){#touch p{font-size:13px;padding:5px 9px}}
 @media(orientation:landscape) and (max-height:350px){.touch #receipt .mini{display:none}.touch #receipt button{min-height:44px}}
@@ -169,3 +169,5 @@ body.cine #touch>*:not(#bpause):not(#bmute){opacity:0!important}
 .touch #stars b{display:flex;align-items:center;gap:7px}#stars b i{width:0;height:0;border:4.500px solid transparent;border-top:6px solid currentColor;border-bottom:0}#stars.list b i{transform:rotate(180deg)}
 .touch #stars.list{z-index:3;background:#1c120df2;padding:8px 13px;font-size:15px}.touch #stars.list span,.touch #stars.list em{display:block}.touch #stars.list em{font-style:normal;font-size:12px;font-weight:500;color:#dcc7a2}
 @media(orientation:landscape){.touch #stars.list{grid-template-columns:auto auto;column-gap:18px}.touch #stars.list b,.touch #stars.list em{grid-column:1/-1}}@media(orientation:portrait){body:has(#stars.list) #touch #brot{display:none!important}}
+#stars .wait{opacity:.6}#stars small{font-size:11px;font-weight:500;margin-left:6px;color:#dcc7a2}
+@media(max-height:520px){body:not(.touch) #stars{top:74px;grid-template-columns:auto auto;column-gap:16px}body:not(.touch) #stars em{grid-column:1/-1}}

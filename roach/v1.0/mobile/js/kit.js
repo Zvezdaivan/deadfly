@@ -1,12 +1,13 @@
 // 模型工具：圓角盒、車床、合併幾何、程式貼圖
 import * as T from '../vendor/three.module.js';
+import { store } from './store.js';
 import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js';
 const Q = new URLSearchParams(location.search);
 // 兩個版本：pc、mobile 喺 index.html 寫死；冇寫就自動認機
 export const MODE = document.documentElement.dataset.mode || 'auto', PHONE = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches || /iPhone|iPad|Android/.test(navigator.userAgent);
 export const TOUCH = MODE === 'mobile' || MODE === 'auto' && (Q.has('touch') || PHONE), LITE = TOUCH; // matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches || /iPhone|iPad|Android/.test(navigator.userAgent), LITE = TOUCH; // 手機、平板用輕量畫質
 // 畫質：0 標準（同 v0.5.2 一樣）、1 高、2 極高。手機最高去到「高」；上兩次載入高畫質都死機，或者部機太舊，就自動用標準
-const saved = (k, d) => { try { return JSON.parse(localStorage.getItem('roach-' + k)) ?? d; } catch { return d; } };
+const saved = store.get;
 export const HDFAIL = LITE && saved('hdtry', 0) >= 2, WEAK = LITE && /Android/.test(navigator.userAgent) && ((navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) < 6); // iPhone 報細核數，唔可以用嚟判斷
 export const TIER = (() => { const q = Q.get('q'), top = LITE ? 1 : 2; if (HDFAIL) return 0; if (q !== null) return Math.max(0, Math.min(top, +q || 0)); return Math.min(top, saved('opt', {}).tier ?? (WEAK ? 0 : 1)); })();
 export const SLIM = LITE && !TIER; // 手機標準畫質先慳到盡

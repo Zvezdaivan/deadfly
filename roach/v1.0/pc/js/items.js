@@ -81,7 +81,10 @@ export class Items {
     });
     this.world.addBody(body); body.sleep(); this.scene.add(mesh); items.push(it); this.sync(it); this.onSpawn?.(it); return it;
   }
-  hit(it, v) { if (!it.k.brk || it.dead || it.hung || it.rocket || v < it.k.brk || this.time - it.hurt < .35) return; if (this.onRocket && (it.kind === 'cola' || it.kind === 'exting')) return this.onRocket(it); it.hurt = this.time; if (--it.hp <= 0) { it.dead = true; this.queue.push(it); } else { sfx.crash(it.kind, it.body.position); this.shatter(it, 4); if (it.kind === 'tv') tvHurt(); } }
+  // gimmick 要用嘅嘢：未做嗰場戲之前打唔爛、推唔走，淨係搖兩搖
+  pin(it) { it.guard = true; if (it.hung) return; const b = it.body; b.type = C.Body.STATIC; b.mass = 0; b.updateMassProperties(); b.velocity.setZero(); b.angularVelocity.setZero(); }
+  unpin(it) { if (!it.guard) return; it.guard = false; if (it.hung || it.dead) return; const b = it.body; b.type = C.Body.DYNAMIC; b.mass = it.k.mass; b.updateMassProperties(); b.velocity.setZero(); b.angularVelocity.setZero(); b.sleep(); }
+  hit(it, v) { if (it.guard) { if (it.k.brk && v >= it.k.brk && this.time - it.hurt > .8) { it.hurt = this.time; sfx.thud(v, it.kind, it.body.position); this.onGuard?.(it); } return; } if (!it.k.brk || it.dead || it.hung || it.rocket || v < it.k.brk || this.time - it.hurt < .35) return; if (this.onRocket && (it.kind === 'cola' || it.kind === 'exting')) return this.onRocket(it); it.hurt = this.time; if (--it.hp <= 0) { it.dead = true; this.queue.push(it); } else { sfx.crash(it.kind, it.body.position); this.shatter(it, 4); if (it.kind === 'tv') tvHurt(); } }
   sync(it) { it.mesh.position.copy(it.body.position); it.mesh.quaternion.copy(it.body.quaternion); it.mesh.updateMatrixWorld(true); }
   // 屋企人出手直接打中
   // 阿爸掟出嚟嘅拖鞋：真係一件物理物件，撞到乜就郁乜
@@ -91,7 +94,7 @@ export class Items {
     body.position.set(pos.x, pos.y, pos.z); body.velocity.set(vel.x, vel.y, vel.z); body.quaternion.setFromEuler(0, Math.atan2(-vel.x, -vel.z), 0); body.angularVelocity.set(13, 2, 0); body.addEventListener('collide', (e) => { const v = Math.abs(e.contact.getImpactVelocityAlongNormal()); if (v > 12) sfx.smack(body.position); s.hot = false; });
     const s = { mesh, body, prev: pos.clone(), hot: true, age: 0 }; this.world.addBody(body); shoes.push(s);
   }
-  strike(it, v, speed) { if (it.hung) { if (speed > 8 || v.length() > 14) this.release(it, v); return; } it.body.wakeUp(); it.body.velocity.vadd(new C.Vec3(v.x, v.y, v.z), it.body.velocity); it.body.angularVelocity.set((Math.random() - .5) * 14, (Math.random() - .5) * 10, (Math.random() - .5) * 14); this.hit(it, speed); if (it.kind === 'remote') tvNext(); }
+  strike(it, v, speed) { if (it.guard) return this.hit(it, speed); if (it.hung) { if (speed > 8 || v.length() > 14) this.release(it, v); return; } it.body.wakeUp(); it.body.velocity.vadd(new C.Vec3(v.x, v.y, v.z), it.body.velocity); it.body.angularVelocity.set((Math.random() - .5) * 14, (Math.random() - .5) * 10, (Math.random() - .5) * 14); this.hit(it, speed); if (it.kind === 'remote') tvNext(); }
   shatter(it, n) {
     const p = it.body.position, v = it.body.velocity, h = it.half, big = Math.min(1.1, Math.cbrt(h[0] * h[1] * h[2]) * .55);
     for (let i = 0; i < n; i++) {

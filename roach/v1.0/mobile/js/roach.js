@@ -52,6 +52,8 @@ function shove(f) {
       const a = Math.abs(f.normal.x) > .5 ? 0 : Math.abs(f.normal.y) > .5 ? 1 : 2, sg = f.normal.getComponent(a), v = f.pos.getComponent(a), up = sg > 0 ? b.max[a] - v + R : v - b.min[a] + R;
       if (up > 0 && up < .55) { const q = f.pos.clone().setComponent(a, v + sg * up); if (q.y < ROOM.y - R && !all().some((c) => c !== b && inside(c, q, R - .01))) { f.pos.copy(q); continue; } }
     }
+    // 爬到枱邊、櫃頂凸出嚟嘅底面：凸得唔多（十六厘米內）就兜出去繼續爬，唔會頂住
+    if (DEF && f.on && Math.abs(f.normal.y) < .5 && f.vel.y > 1 && f.pos.y < b.min[1] + .1) { const a = Math.abs(f.normal.x) > .5 ? 0 : 2, sg = f.normal.getComponent(a), v = f.pos.getComponent(a), out = sg > 0 ? b.max[a] - v + R : v - b.min[a] + R; if (out > 0 && out < 1.9) { const q = f.pos.clone().setComponent(a, v + sg * out); q.y = b.min[1] + .14; if (!all().some((c) => c !== b && inside(c, q, R - .02))) { f.pos.copy(q); continue; } } }
     for (let i = 0; i < 3; i++) { const v = f.pos.getComponent(i), lo = v - b.min[i] + R, hi = b.max[i] + R - v; if (lo < m) { m = lo; ax = i; s = -1; } if (hi < m) { m = hi; ax = i; s = 1; } }
     f.pos.setComponent(ax, f.pos.getComponent(ax) + s * m); n = V().setComponent(ax, s);
     const k = f.vel.dot(n); if (k < 0) f.vel.addScaledVector(n, -k);
