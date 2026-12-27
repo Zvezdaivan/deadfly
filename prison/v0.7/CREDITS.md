@@ -1,0 +1,14 @@
+# 素材來源
+
+- 3D 模型、手、貼圖、烘焙光影、聲音同電台內容：全部由程式自製，製作工具喺 `../tools/`。
+- [three.js](https://threejs.org) r180：MIT 授權，見 `vendor/three.LICENSE.txt`。
+- 古典及近代小說（三國演義、水滸傳，連書信袋入面二十本）：作者全部已過世超過七十年，屬公有領域。文本整理自 [daizhigev20](https://github.com/garychowcmu/daizhigev20)、[shjwudp/shu](https://github.com/shjwudp/shu)，再轉做繁體。聊齋誌異、笑林廣記刪咗部分篇章，狄公案只收頭三十回。
+- 《聖經》：和合本（1919），文本取自 [bible_databases](https://github.com/scrollmapper/bible_databases)。
+- 《觀世音菩薩普門品》：文本取自 [CBETA](https://cbetaonline.dila.edu.tw/zh/T0262_007)。
+- 信件入面嘅相：電腦砌圖，唔係真人。人物用《東蟑西望》嗰批 CC0 素材（MakeHuman 同社群衣物），詳見 `roach/v1.0/pc/CREDITS.md`。
+- 手寫字型：[芫荽 Iansui](https://github.com/ButTaiwan/iansui)、[霞鶩文楷 TC](https://github.com/lxgw/LxgwWenkaiTC)，SIL OFL 1.1，已抽取用到嘅字，授權全文喺 `font/`。
+- 其他字型：Noto Sans HK、Noto Serif HK、Saira Stencil One，由 Google Fonts 載入；載入唔到會用裝置自己嘅字型。
+
+零食、香煙同電台嘅名都係惡搞，同任何真實品牌或者機構無關。設計資料嘅出處，遊戲入面檢查物件嗰陣會列出。
+
+人物、信件同相全部虛構。
