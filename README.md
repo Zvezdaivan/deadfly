@@ -22,12 +22,6 @@ v1.0 有四張地圖：公屋、茶餐廳、中環寫字樓、酒樓婚宴，主
 - 更舊手機、平板版（v0.5）：https://zvezdaivan.github.io/deadfly/roach/v0.5/mobile/
 - 最初原型（v0.2）：https://zvezdaivan.github.io/deadfly/roach/v0.2/
 
-**另一隻遊戲《水飯房》（囚室原型）：** 第一身睇香港監獄獨立囚室嘅一日，見到自己對手，時間跟香港時間行。
-
-- 凍結版（v0.6）：https://zvezdaivan.github.io/deadfly/prison/v0.6/
-
-可以食煙、刷牙、鋪床、搣零食、睇書、聽自創電台、爬上洗手盆望海。操作方法入到遊戲會見到，下面嗰個按鍵表只係《死烏蠅！》用。素材來源見 `prison/v0.6/CREDITS.md`。
-
 唔使安裝，唔使登入。手機用畫面上嘅搖桿同掣，建議打橫玩。電腦按鍵如下：
 
 | 按鍵 | 動作 |
