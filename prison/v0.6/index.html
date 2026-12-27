@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<title>水飯房 v0.6</title>
+<meta name="description" content="第一身 3D 囚室模型，重現香港赤柱監獄特別組獨立囚室（俗稱水飯房）。可以踎低拖出床底嘅透明膠袋、用格仔介面執財物、搣開零食慢慢食、搬櫈爬上洗手盆望海、鋪床摺被、刷牙、點煙、撳緊急掣同職員對答、讀聖經同觀音經、聽跟香港時間報時嘅自創惡搞電台、拎起牙刷同收音機、逐回翻閱《三國演義》同《水滸傳》，另有 122 件物品模型，包括獄中小賣部零食，附價錢、來源同黑色幽默註解。寫實、昏暗、FPS 視角。Hong Kong prison cell simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@400;500;700&family=Noto+Serif+HK:wght@500;700&family=Saira+Stencil+One&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#ece7d8;--dim:#a9ab9c;--ground:#141715;--panel:rgba(18,21,19,.93);--line:#3a413b;--sage:#9fb3a0;--brown:#b0653a;--yellow:#d8b03a}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%;overflow:hidden;background:#0a0b0a;color:var(--ink);font:15px/1.6 "Noto Sans HK","PingFang HK","Microsoft JhengHei",sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:var(--ink);background:#232824;border:1px solid var(--line);padding:7px 13px;min-height:40px;cursor:pointer;border-radius:2px}button:hover{background:#2f3630}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}button[aria-pressed=true]{background:var(--ink);color:#1a1c1a}
+.num{font-family:"Saira Stencil One",Impact,sans-serif;letter-spacing:.02em}
+[hidden]{display:none!important}
+#dot{position:fixed;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fff;opacity:.55;transition:.12s;pointer-events:none}#dot.on{width:9px;height:9px;margin:-4.5px;background:transparent;border:2px solid #fff;opacity:.95}
+#prompt{position:fixed;left:calc(50% + 24px);top:calc(50% + 14px);pointer-events:none;text-shadow:0 1px 3px #000,0 0 10px #000}#prompt b{font-size:17px;font-weight:700;display:block;line-height:1.3}#prompt span{display:block;color:#dcd9cc}#prompt kbd,#keys kbd{font:700 13px Arial;display:inline-block;min-width:22px;text-align:center;border:1px solid rgba(255,255,255,.55);padding:1px 5px;margin-right:7px;border-radius:2px}
+#clock{position:fixed;left:20px;bottom:16px;text-shadow:0 1px 4px #000;pointer-events:none}#clock .num{font-size:34px;line-height:1}#clock p{margin:3px 0 0;color:#dcd9cc}
+#keys{position:fixed;right:20px;bottom:16px;text-align:right;text-shadow:0 1px 3px #000,0 0 8px #000;font-size:14px;color:#dcd9cc;pointer-events:none}#keys span{margin-left:16px;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:19%;transform:translateX(-50%);max-width:min(560px,88vw);text-align:center;text-shadow:0 1px 3px #000,0 0 12px #000;opacity:0;transition:opacity .35s;pointer-events:none;font-size:17px}#toast.on{opacity:1}
+.panel{position:fixed;background:var(--panel);border:1px solid var(--line)}
+#list{background:none;inset:4vh 4vw;display:grid;grid-template-columns:minmax(300px,1.05fr) 1.35fr;grid-template-rows:auto minmax(0,1fr)}
+#list header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:#141715}#list h1{font-size:22px;margin:0 auto 0 0;line-height:1.2}
+#rows{background:#141715;overflow:auto;padding:4px 0 16px;border-right:1px solid var(--line);touch-action:pan-y}#rows h2{font-size:14px;font-weight:500;color:var(--dim);margin:14px 16px 4px}
+#rows button{display:flex;width:100%;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:5px 16px;min-height:38px;border-radius:0}#rows button{scroll-margin:46px 0}#rows button:hover{background:#262c27}#rows button[aria-current=true]{background:var(--ink);color:#191b19}#rows button i{margin-left:auto;font-style:normal;font-size:13px;color:var(--c);white-space:nowrap}#rows button[aria-current=true] i{color:#191b19}
+.P{--c:#a9c9a7}.O{--c:#d9cfa4}.T{--c:#d9a05f}.G{--c:#e0806a}
+#det{display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}#insView{position:relative;cursor:grab;touch-action:none}#insView em{position:absolute;left:16px;bottom:8px;font-style:normal;font-size:13px;color:var(--dim)}
+.joke{font-size:18px;line-height:1.6;color:#fff}#txt .spec,#txt .pr{color:#c3c5b8;font-size:15px}#txt .pr b{color:var(--yellow)}#txt #lay{margin:0 0 8px 14px}#find{font:inherit;color:var(--ink);background:#232824;border:1px solid var(--line);min-height:40px;padding:4px 12px;width:210px;font-size:16px}#rows h2{position:sticky;top:0;background:#141715;z-index:1;padding:6px 16px;margin:8px 0 0!important}
+#txt{padding:14px 20px 20px;border-top:1px solid var(--line);background:#171a18;max-height:46vh;overflow:auto;touch-action:pan-y}#txt h3{margin:0;font-size:22px;line-height:1.3}#txt p{margin:6px 0 10px;max-width:62ch}#txt .tag{color:var(--c);font-weight:700}#txt a{color:#cfdccb;display:block;font-size:14px;overflow-wrap:anywhere;padding:3px 0}
+#bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#bar label{display:flex;align-items:center;gap:8px}#hour{width:170px;accent-color:var(--yellow)}
+#read{inset:4vh max(4vw,calc(50vw - 400px));display:grid;grid-template-rows:auto minmax(0,1fr);background:#ece5d3;color:#22201b;border-color:#8d7f63}#read header{display:flex;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid #b9ab8c}#read select{font:inherit;min-height:40px;flex:1;background:#f6f0e1;color:#22201b;border:1px solid #a99a78}#read button{background:#3a3226;color:#f3ecdb;border-color:#3a3226}
+#body{overflow:auto;padding:18px clamp(18px,6vw,64px) 60px;font:500 19px/1.95 "Noto Serif HK","Songti TC",PMingLiU,"Noto Serif CJK TC",serif;touch-action:pan-y;-webkit-user-select:text;user-select:text}#body h2{font-size:25px;line-height:1.5}#body p{margin:0 0 .9em;text-indent:2em}
+#start{position:fixed;inset:0;display:grid;align-content:end;padding:clamp(20px,6vw,72px);background:linear-gradient(0deg,rgba(8,10,8,.94) 0,rgba(8,10,8,.55) 45%,rgba(8,10,8,.12) 80%);transition:opacity .6s}#start h1{font:clamp(64px,12vw,148px)/.95 "Noto Serif HK","Noto Serif CJK HK",serif;font-weight:700;margin:0}#start p{max-width:44ch;font-size:17px;margin:14px 0 20px}#start button{font-size:18px;font-weight:700;padding:12px 30px;background:var(--ink);color:#171917;border:0;justify-self:start}#start button:disabled{background:#3a403b;color:#c8c8bd;cursor:default}#start small{color:#c5c6ba;font-size:14px;margin-top:16px}
+#touch{display:none}@media(pointer:coarse){#touch{display:block}#keys{display:none}#prompt span kbd{display:none}#touch button{position:fixed;background:rgba(20,24,21,.62);min-width:60px;min-height:52px;border-color:rgba(255,255,255,.35)}#stick{position:fixed;left:26px;bottom:92px;width:116px;height:116px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.2)}#stick i{position:absolute;left:36px;top:36px;width:44px;height:44px;border-radius:50%;background:rgba(236,231,216,.6)}}
+@media(max-width:760px){#list{inset:0;grid-template-columns:1fr;grid-template-rows:auto minmax(0,.8fr) minmax(0,1.2fr)}#rows{border-right:0;border-bottom:1px solid var(--line)}#read{inset:0}#list h1{font-size:18px;width:100%}#txt{max-height:27vh;padding:10px 16px}#det{grid-template-rows:minmax(130px,1fr) auto}#list{grid-template-rows:auto minmax(0,.55fr) minmax(0,1.45fr)}#find{width:100%;order:9}#bar{gap:6px}#hour{width:110px}#clock .num{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#hold{position:fixed;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;pointer-events:none;background:conic-gradient(var(--yellow) calc(var(--p,0)*1turn),rgba(0,0,0,.35) 0);-webkit-mask:radial-gradient(circle,transparent 17px,#000 18px);mask:radial-gradient(circle,transparent 17px,#000 18px)}
+#sack{right:3vw;top:50%;transform:translateY(-50%);width:min(560px,94vw);max-height:94vh;display:flex;flex-direction:column;background:rgba(18,21,19,.95)}#sack header{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}#sack h1{font-size:20px;margin:0;line-height:1.2}#sack header span{color:var(--dim);margin-right:auto}
+#gridw{padding:12px 14px 6px}#grid{--n:10;--m:8;position:relative;width:100%;aspect-ratio:var(--n)/var(--m);background:#101311;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:calc((100% - 1px)/var(--n)) calc((100% - 1px)/var(--m));touch-action:none}
+.it{position:absolute;border:1px solid #5d665d;overflow:hidden;cursor:grab;background:#262d28;touch-action:none}.it.food{background:#3a2c1f;border-color:#7d6242}.it.drink{background:#1f3138;border-color:#4a7180}.it img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}.it.r img{transform:translate(-50%,-50%) rotate(90deg)}.it b{position:absolute;right:0;top:0;left:0;padding:0 3px;background:rgba(12,15,13,.62);text-align:right;font-size:12px;line-height:1.35;font-weight:500;text-shadow:0 0 3px #000,0 1px 2px #000;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it.unk{background:#1a1e1b;border-color:#3d453e;cursor:wait}.it.unk img,.it.unk b{visibility:hidden}.it.now{border-color:var(--yellow)}.it.now::after{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;border-radius:50%;border:2px solid var(--yellow);border-right-color:transparent;animation:sp .5s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}.it.sel{outline:2px solid var(--ink);z-index:2}.it.drag{opacity:.85;z-index:9;cursor:grabbing;pointer-events:none}
+#slot{position:absolute;pointer-events:none;background:rgba(159,179,160,.3)}#slot.bad{background:rgba(200,70,50,.35)}
+#sinfo{padding:8px 14px 14px;min-height:150px;overflow:auto;touch-action:pan-y}#sinfo h2{font-size:18px;margin:0;line-height:1.4}#sinfo p{margin:4px 0 10px;font-size:15px}#sinfo div{display:flex;flex-wrap:wrap;gap:8px}#sinfo button.go{background:var(--ink);color:#191b19;font-weight:700}
+@media(max-width:760px){#sack{left:0;right:0;bottom:0;top:auto;transform:none;width:auto;max-height:78vh}#gridw{padding:8px}#sinfo{min-height:0;padding:6px 10px 12px}#sinfo p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+#talk{left:50%;bottom:5vh;transform:translateX(-50%);width:min(680px,94vw);max-height:80vh;overflow:auto;background:rgba(16,19,17,.94);padding:14px 18px 16px}#talk h1{font-size:15px;margin:0;color:var(--yellow);font-weight:700}#talk p{font-size:20px;line-height:1.6;margin:6px 0 12px;min-height:3.2em}#talk div{display:grid;gap:6px}#talk button{text-align:left;min-height:44px;font-size:16px;padding:8px 12px}#talk button b{color:var(--yellow);margin-right:10px;font-weight:700}@media(pointer:coarse){#talk button b{display:none}}#txt #hold2{margin:0 0 8px 14px}
+#cap{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);max-width:min(600px,52vw);padding:7px 14px 8px;background:rgba(12,15,13,.74);font-size:17px;line-height:1.5;text-align:center;pointer-events:none}#cap b{display:block;color:var(--yellow);font-size:13px;font-weight:700;line-height:1.35}@media(max-width:900px){#cap{bottom:auto;top:76px;max-width:92vw;width:max-content}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/build/three.module.min.js","three/addons/":"./vendor/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c" aria-label="第一身囚室畫面"></canvas>
+<div id="hud" hidden>
+  <div id="dot"></div><div id="hold" hidden></div><div id="prompt" hidden></div>
+  <div id="clock"><div class="num" id="hm">00:00</div><p id="now"></p></div>
+  <div id="keys"></div><div id="toast" role="status"></div><div id="cap" hidden><b></b><span></span></div>
+  <div id="touch"><div id="stick"><i></i></div><button id="tF" style="right:22px;bottom:150px">使用</button><button id="tE" style="right:96px;bottom:92px">檢查</button><button id="tG" style="right:22px;bottom:92px">放低</button><button id="tR" hidden style="right:96px;bottom:150px">坐低</button><button id="tC" style="right:170px;bottom:92px">踎低</button><button id="tM" style="right:16px;top:14px">清單</button></div>
+</div>
+<section id="list" class="panel" hidden aria-label="囚室物件清單">
+  <header><h1>囚室物件清單</h1><input id="find" type="search" placeholder="搵物品，例如：花生" aria-label="搵物品" autocomplete="off"><div id="bar">
+    <label>時間 <input id="hour" type="range" min="0" max="23.99" step="0.05" aria-label="囚室時間"><span class="num" id="hv"></span></label>
+    <button id="spd" title="時間流速">1 倍速</button><button id="mode" aria-pressed="false">受罰模式</button><button id="cam">換鏡位</button><button id="close">返入囚室</button></div></header>
+  <div id="rows"></div>
+  <div id="det"><div id="insView"><em>拖動旋轉</em></div><div id="txt"></div></div>
+</section>
+<section id="sack" class="panel" hidden aria-label="透明大膠袋"><header><h1>透明大膠袋</h1><span id="scount"></span><button id="sclose">合埋</button></header><div id="gridw"><div id="grid"><div id="slot" hidden></div></div></div><div id="sinfo"></div></section>
+<section id="talk" class="panel" hidden aria-label="對講機"><h1>值日懲教職員（對講機）</h1><p id="line" aria-live="polite"></p><div id="opts"></div></section>
+<section id="read" class="panel" hidden aria-label="大字閱讀"><header><select id="chap" aria-label="選擇回目"></select><button id="rclose">合埋</button></header><div id="body"></div></section>
+<div id="start"><h1>水飯房</h1><p>赤柱監獄特別組獨立囚室，七平方米。牆、床、坐廁同枱嘅擺位跟傳媒實地相片重建。</p><button id="go" disabled>載入中</button><small>WASD 行，滑鼠望，E 使用，F 檢查，Shift 或者 C 踎低，Tab 開清單。踎低望下床底。呢個係模型檢視版，同懲教署無關。</small></div>
+<script type="module" src="main.js"></script>
+</body></html>

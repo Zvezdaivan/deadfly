@@ -1,0 +1,17 @@
+<!DOCTYPE html><meta charset=utf-8><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type=module>
+import * as THREE from 'three';import {buildCell,LIGHTS} from './models.js';
+const c=await buildCell();c.scene.updateMatrixWorld(true);
+const avg=t=>{if(!t||!t.image)return[1,1,1];const k=document.createElement('canvas');k.width=k.height=8;const x=k.getContext('2d',{willReadFrequently:true});x.drawImage(t.image,0,0,8,8);const d=x.getImageData(0,0,8,8).data;let s=[0,0,0];for(let i=0;i<d.length;i+=4)for(let j=0;j<3;j++)s[j]+=(d[i+j]/255)**2.2/64;return s;};
+const tris=[],pts=[],v=new THREE.Vector3(),nm=new THREE.Matrix3();
+const meshes=[...c.planes.map(p=>p.mesh),...c.verts];
+const alt=location.search.includes('alt');const st=m=>{for(let n=m;n;n=n.parent)if(n===c.stool||n===c.spread.g)return true;};const PUN=['radio','sanguo','shuihu','orwell84','animal','news','snack','files','blanket','bible','guanyin'].map(k=>c.items[k].obj);const gone=m=>{for(let n=m;n;n=n.parent)if(PUN.includes(n))return true;};
+for(const m of meshes){if(st(m)||(alt&&gone(m)))continue;const a=avg(m.material.map),k=m.material.color,al=[Math.min(.86,a[0]*k.r),Math.min(.86,a[1]*k.g),Math.min(.86,a[2]*k.b)];if(m.material.transparent&&!m.material.polygonOffset&&m.material.opacity<.7)continue;if(m.material.polygonOffset)continue;const g=m.geometry,p=g.attributes.position,ix=g.index;const n=ix?ix.count:p.count;for(let i=0;i<n;i++){v.fromBufferAttribute(p,ix?ix.getX(i):i).applyMatrix4(m.matrixWorld);tris.push(v.x,v.y,v.z);if(i%3==2)tris.push(...al);}}
+const S=1024;window.slots=c.planes.map(p=>p.slot);
+for(const p of c.planes){const [sx,sy,w,h]=p.slot;for(let y=-1;y<h+3;y+=2)for(let x=-1;x<w+3;x+=2){const a=Math.min(.999,Math.max(.001,x/w)),b=Math.min(.999,Math.max(.001,y/h));for(let k=0;k<3;k++)pts.push(p.o[k]+p.u[k]*a+p.v[k]*b);pts.push(...p.n);}}
+window.nPlane=pts.length/6;
+for(const m of c.verts){const g=m.geometry,p=g.attributes.position,n=g.attributes.normal;nm.getNormalMatrix(m.matrixWorld);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);v.y+=m.userData.lift||0;pts.push(v.x,v.y,v.z);v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize();pts.push(v.x||0,v.y||0,v.z||0);}}
+const Ls=['T','C','D'].map(k=>LIGHTS[k]);const head=new Int32Array([tris.length/12,pts.length/6,...Ls.map(l=>l.length)]);
+const body=new Float32Array([...Ls.flat(2)]);const buf=new Uint8Array(20+tris.length*4+body.length*4+pts.length*4);buf.set(new Uint8Array(head.buffer),0);let o=20;for(const a of[Float32Array.from(tris),body,Float32Array.from(pts)]){buf.set(new Uint8Array(a.buffer),o);o+=a.byteLength;}
+await fetch('/__save',{method:'POST',body:buf});window.done=[head[0],head[1],meshes.length];
+</script>
