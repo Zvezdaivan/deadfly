@@ -1,0 +1,157 @@
+{
+ "capQ1": 2166,
+ "capRegion": "Merseyside and North Wales",
+ "regions": [
+  {
+   "name": "Merseyside and North Wales",
+   "es": 67.59,
+   "eu": 34.44,
+   "gs": 30.06,
+   "gu": 10.9,
+   "id": "D",
+   "mpan": "13"
+  },
+  {
+   "name": "North Western England",
+   "es": 45.62,
+   "eu": 32.85,
+   "gs": 29.78,
+   "gu": 10.85,
+   "id": "G",
+   "mpan": "16"
+  },
+  {
+   "name": "North Eastern England",
+   "es": 61.51,
+   "eu": 31.69,
+   "gs": 29.77,
+   "gu": 10.92,
+   "id": "F",
+   "mpan": "15"
+  },
+  {
+   "name": "Yorkshire",
+   "es": 61.59,
+   "eu": 32.11,
+   "gs": 29.73,
+   "gu": 10.89,
+   "id": "M",
+   "mpan": "23"
+  },
+  {
+   "name": "Northern Scotland",
+   "es": 55.07,
+   "eu": 32.4,
+   "gs": 29.84,
+   "gu": 10.86,
+   "id": "P",
+   "mpan": "17"
+  },
+  {
+   "name": "Southern Scotland",
+   "es": 61.33,
+   "eu": 32.57,
+   "gs": 29.86,
+   "gu": 10.86,
+   "id": "N",
+   "mpan": "18"
+  },
+  {
+   "name": "Southern England",
+   "es": 47.74,
+   "eu": 32.78,
+   "gs": 29.1,
+   "gu": 11.16,
+   "id": "H",
+   "mpan": "20"
+  },
+  {
+   "name": "London",
+   "es": 42.88,
+   "eu": 33.08,
+   "gs": 30.19,
+   "gu": 11.14,
+   "id": "C",
+   "mpan": "12"
+  },
+  {
+   "name": "South Eastern England",
+   "es": 52.25,
+   "eu": 33.29,
+   "gs": 29.21,
+   "gu": 11.04,
+   "id": "J",
+   "mpan": "19"
+  },
+  {
+   "name": "Eastern England",
+   "es": 51.76,
+   "eu": 33.05,
+   "gs": 29.28,
+   "gu": 10.9,
+   "id": "A",
+   "mpan": "10"
+  },
+  {
+   "name": "East Midlands",
+   "es": 51.38,
+   "eu": 31.65,
+   "gs": 29.37,
+   "gu": 10.81,
+   "id": "B",
+   "mpan": "11"
+  },
+  {
+   "name": "West Midlands",
+   "es": 57.16,
+   "eu": 32.0,
+   "gs": 29.68,
+   "gu": 10.89,
+   "id": "E",
+   "mpan": "14"
+  },
+  {
+   "name": "South Western England",
+   "es": 55.51,
+   "eu": 32.86,
+   "gs": 29.26,
+   "gu": 11.11,
+   "id": "L",
+   "mpan": "22"
+  },
+  {
+   "name": "Southern Wales",
+   "es": 55.35,
+   "eu": 32.92,
+   "gs": 29.94,
+   "gu": 11.08,
+   "id": "K",
+   "mpan": "21"
+  }
+ ],
+ "ratings": {
+  "Outfox Energy": 4.0,
+  "E.ON Next": 3.71,
+  "Octopus Energy": 3.67,
+  "Co-op Energy": 3.64,
+  "OVO Energy": 3.11,
+  "EDF": 2.95,
+  "British Gas": 2.78,
+  "ScottishPower": 2.59,
+  "So Energy": 2.57
+ },
+ "split": {
+  "e": [
+   0.3,
+   0.2,
+   0.2,
+   0.3
+  ],
+  "g": [
+   0.4,
+   0.2,
+   0.1,
+   0.3
+  ]
+ }
+}
