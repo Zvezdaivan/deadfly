@@ -1,0 +1,10 @@
+// 每日攞香港電台 RSS 嘅標題，寫成《大牆日報》頭版用嘅 news.json。淨係攞標題、時間同連結，唔攞內文
+import { writeFileSync } from 'node:fs';
+const FEEDS = [['本地', 'clocal', 7], ['大中華', 'greaterchina', 1], ['國際', 'cinternational', 3], ['財經', 'cfinance', 1], ['體育', 'csport', 1]], base = process.env.RSS_BASE || 'https://rthk.hk/rthk/news/rss/c_expressnews_';
+const un = s => s.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/<[^>]*>/g, '').replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d)).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const tag = (x, t) => un((x.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`)) || [])[1] || ''), hk = (d, o) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Hong_Kong', hourCycle: 'h23', ...o }).format(d);
+const got = await Promise.all(FEEDS.map(async ([n, k, max]) => { try { const r = await fetch(`${base}${k}.xml`, { headers: { 'user-agent': 'shangshan-newspaper/1.0' }, signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(r.status); return (await r.text()).split('<item').slice(1).map(x => ({ n, t: tag(x, 'title').slice(0, 80), u: tag(x, 'link'), d: new Date(tag(x, 'pubDate')) })).filter(i => i.t && /^https?:\/\//.test(i.u) && !isNaN(i.d) && Date.now() - i.d < 36 * 36e5 && i.d - Date.now() < 36e5).sort((a, b) => b.d - a.d).slice(0, max); } catch (e) { console.error(`${n}：${e.message}`); return []; } }));
+const items = got.flat(); if (items.length < 3) { console.error('標題太少，保留舊報紙'); process.exit(1); }
+const last = new Date(Math.max(...items.map(i => +i.d))), [d, m, y] = hk(last, { day: '2-digit', month: '2-digit', year: 'numeric' }).split('/');
+writeFileSync(process.argv[2] || 'news.json', JSON.stringify({ date: `${y}-${m}-${d}`, src: '香港電台', made: new Date().toISOString(), items: items.map(i => ({ t: i.t, s: `香港電台　${i.n}　${+hk(i.d, { month: 'numeric' })} 月 ${+hk(i.d, { day: 'numeric' })} 日 ${hk(i.d, { hour: '2-digit', minute: '2-digit' })}`, u: i.u.replace(/^http:/, 'https:') })) }, null, 1));
+console.log(items.map(i => `${i.n}｜${i.t}`).join('\n'));

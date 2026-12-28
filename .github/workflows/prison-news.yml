@@ -1,0 +1,25 @@
+name: Prison newspaper
+on:
+  schedule:
+    - cron: '7 22 * * *'   # 06:07 香港時間，趕得切上晝派報紙
+    - cron: '7 4 * * *'    # 12:07 香港時間，下晝嗰份
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: prison-news, cancel-in-progress: false }
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: prison/tools }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Read the headlines
+        run: node prison/tools/news.mjs "$RUNNER_TEMP/news.json"
+      - name: Save to the prison-news branch
+        run: |
+          cd "$RUNNER_TEMP" && mkdir out && cd out && git init -q -b prison-news
+          cp ../news.json . && git add news.json
+          git -c user.name=news-bot -c user.email=news-bot@users.noreply.github.com commit -q -m "Headlines"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" prison-news

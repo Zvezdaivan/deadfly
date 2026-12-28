@@ -8,7 +8,7 @@
 - 信件入面嘅相：電腦砌圖，唔係真人。人物用《東蟑西望》嗰批 CC0 素材（MakeHuman 同社群衣物），詳見 `roach/v1.0/pc/CREDITS.md`。
 - 走廊入面嘅職員同囚友：人體同衣物用《東蟑西望》嗰批 CC0 素材（MakeHuman 同社群衣物），詳見 `roach/v1.0/pc/CREDITS.md`；制服細節、拖鞋、裝備同動作由程式自製，參考過公開相片，冇用真徽章，人名虛構。
 - 監房餐單：主菜參考東網 2017 年 2 月刊出嘅每週餐單，其餘細節參考囚友憶述。
-- 報紙頭版：真實新聞嘅標題同一兩句撮要，每條都註明來源同時間，版權屬原媒體；副刊係自創惡搞。
+- 報紙頭版：真實新聞標題，每日由 `prison/tools/news.mjs` 由香港電台 RSS 更新，淨係攞標題、時間同連結，唔攞內文，每條註明來源，版權屬原媒體；副刊係自創惡搞。
 - 手寫字型：[芫荽 Iansui](https://github.com/ButTaiwan/iansui)、[霞鶩文楷 TC](https://github.com/lxgw/LxgwWenkaiTC)，SIL OFL 1.1，已抽取用到嘅字，授權全文喺 `font/`。
 - 其他字型：Noto Sans HK、Noto Serif HK、Saira Stencil One，由 Google Fonts 載入；載入唔到會用裝置自己嘅字型。
 
