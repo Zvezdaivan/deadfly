@@ -9,13 +9,15 @@
 - 手機、平板、電腦都得（v0.3.1）：https://zvezdaivan.github.io/deadfly/mobile/
 - 只限電腦（v0.2.1，手機開會自動轉去上面嗰版）：https://zvezdaivan.github.io/deadfly/
 
-**下一關《東蟑西望》（原型）：** 今次你係隻曱甴，夜晚衝出嚟嚇人，飛中人會暈低。拖鞋級別一至五隻，五隻就全屋人殺到。
+**下一關《東蟑西望》：** 今次你係隻曱甴，夜晚衝出嚟嚇人，飛中人會暈低。拖鞋級別一至五隻，五隻就全屋人殺到。
 
-- 最新電腦版（v1.0.2）：https://zvezdaivan.github.io/deadfly/roach/v1.0/pc/
-- 最新手機、平板版（v1.0.2）：https://zvezdaivan.github.io/deadfly/roach/v1.0/mobile/
+- 最新電腦版（v1.1）：https://zvezdaivan.github.io/deadfly/roach/v1.1/pc/
+- 最新手機、平板版（v1.1）：https://zvezdaivan.github.io/deadfly/roach/v1.1/mobile/
 
-v1.0 有四張地圖：公屋、茶餐廳、中環寫字樓、酒樓婚宴，主頁自己揀。每張新地圖都有一批 gimmick，做齊任何三個就解鎖重頭戲。素材來源同授權見每個版本入面嘅 `CREDITS.md`。
+v1.1 新增：裝死（等人攞掃把埋嚟先彈起身）、生蛋（爆一竇細曱甴幫手攞分）、每局三個任務，同埋完場自動出版嘅《東蟑日報》。四張地圖：公屋、茶餐廳、中環寫字樓、酒樓婚宴，主頁自己揀。後面三張各有一批 gimmick，做齊任何三個就解鎖重頭戲。素材來源同授權見每個版本入面嘅 `CREDITS.md`。
 
+- 上一版電腦版（v1.0.2）：https://zvezdaivan.github.io/deadfly/roach/v1.0/pc/
+- 上一版手機、平板版（v1.0.2）：https://zvezdaivan.github.io/deadfly/roach/v1.0/mobile/
 - 舊版電腦版（v0.5.2）：https://zvezdaivan.github.io/deadfly/roach/v0.5.2/pc/
 - 舊版手機、平板版（v0.5.2）：https://zvezdaivan.github.io/deadfly/roach/v0.5.2/mobile/
 - 更舊電腦版（v0.5）：https://zvezdaivan.github.io/deadfly/roach/v0.5/pc/
